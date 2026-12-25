@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adaptive widget colors (Light default when system is in Light mode) -->
+    <color name="widget_card_bg">#F6F2E9</color>
+    <color name="widget_card_stroke">#1A1B1D24</color>
+    <color name="widget_text_primary">#1B1D24</color>
+    <color name="widget_text_muted">#AD1B1D24</color>
+    <color name="widget_text_period">#9E1B1D24</color>
+
+    <!-- Explicit palette tokens for app UI -->
+    <color name="card_bg">#16181F</color>
+    <color name="cream">#F1EAD8</color>
+    <color name="cream_muted">#C7F1EAD8</color>
+    <color name="cream_period">#B8F1EAD8</color>
+    <color name="moon_dark">#2A2D38</color>
+    <color name="moon_outline">#24F1EAD8</color>
+    <color name="card_inner_stroke">#0DF1EAD8</color>
+    <color name="screen_bg">#0D0E13</color>
+    <color name="panel_bg">#16181F</color>
+    <color name="panel_stroke">#1CF1EAD8</color>
+    <color name="button_bg">#222530</color>
+    <color name="accent">#F1EAD8</color>
+</resources>

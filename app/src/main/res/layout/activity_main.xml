@@ -1,0 +1,1171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="28dp">
+
+        <!-- Top App Bar: Preview tabs (left) + "+ Add ▾" dropdown (top-right) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tab_standard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_selected"
+                    android:paddingStart="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="6dp"
+                    android:singleLine="true"
+                    android:text="@string/preview_standard"
+                    android:textColor="@color/card_bg"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:id="@+id/tab_compact"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="6dp"
+                    android:singleLine="true"
+                    android:text="2×2"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:id="@+id/tab_oneline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="6dp"
+                    android:singleLine="true"
+                    android:text="1-Line"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- Top-right Add Widget Dropdown Button -->
+            <TextView
+                android:id="@+id/btn_add_dropdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/button_bg"
+                android:gravity="center"
+                android:paddingStart="13dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:singleLine="true"
+                android:text="+ Add ▾"
+                android:textColor="@color/cream"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Preview Stage with Overlay Play Button (top-right) & Live Drag-to-Position -->
+        <FrameLayout
+            android:id="@+id/preview_stage"
+            android:layout_width="match_parent"
+            android:layout_height="208dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/panel_bg"
+            android:padding="12dp">
+
+            <!-- 2:1 Standard Widget Preview -->
+            <FrameLayout
+                android:id="@+id/preview_standard_card"
+                android:layout_width="320dp"
+                android:layout_height="160dp"
+                android:layout_gravity="center">
+
+                <ImageView
+                    android:id="@+id/preview_std_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+
+                <ImageView
+                    android:id="@+id/preview_std_fullbleed"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/preview_std_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="22dp"
+                    android:paddingBottom="14dp">
+
+                    <ImageView
+                        android:id="@+id/preview_moon"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.39"
+                        android:adjustViewBounds="true"
+                        android:contentDescription="@string/widget_name"
+                        android:scaleType="fitCenter" />
+
+                    <ImageView
+                        android:id="@+id/preview_clock_img"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.61"
+                        android:contentDescription="@string/widget_name"
+                        android:paddingStart="8dp"
+                        android:scaleType="fitCenter" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Compact 2x2 Widget Preview -->
+            <FrameLayout
+                android:id="@+id/preview_compact_card"
+                android:layout_width="176dp"
+                android:layout_height="176dp"
+                android:layout_gravity="center"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/preview_cmp_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+
+                <ImageView
+                    android:id="@+id/preview_cmp_fullbleed"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/preview_cmp_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingStart="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="10dp">
+
+                    <ImageView
+                        android:id="@+id/preview_cmp_art"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="0.58"
+                        android:contentDescription="@string/widget_name"
+                        android:scaleType="fitCenter" />
+
+                    <ImageView
+                        android:id="@+id/preview_cmp_clock"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="0.42"
+                        android:contentDescription="@string/widget_name"
+                        android:paddingTop="4dp"
+                        android:scaleType="fitCenter" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- 1-Line Widget Preview -->
+            <FrameLayout
+                android:id="@+id/preview_oneline_card"
+                android:layout_width="320dp"
+                android:layout_height="68dp"
+                android:layout_gravity="center"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/preview_ol_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+
+                <ImageView
+                    android:id="@+id/preview_ol_clock_img"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/one_line_widget_name"
+                    android:paddingStart="18dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="6dp"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <!-- Overlay Day-Part Badge (top-left, visible while animating 24h cycle) -->
+            <TextView
+                android:id="@+id/preview_cycle_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="2dp"
+                android:background="@drawable/button_bg"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="Morning"
+                android:textColor="@color/cream"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+            <!-- Overlay Circular Play / Pause Button (top-right of preview card) -->
+            <ImageView
+                android:id="@+id/btn_preview_cycle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="2dp"
+                android:contentDescription="@string/play_day_cycle"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_play_circle"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Compact 6 Primary Parts of the Day bar directly below preview -->
+        <HorizontalScrollView
+            android:id="@+id/day_part_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/part_live"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_selected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Live"
+                    android:textColor="@color/card_bg"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/part_morning"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Morning"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/part_noon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Noon"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/part_afternoon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Afternoon"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/part_evening"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Evening"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/part_night"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Night"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/part_midnight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pill_unselected"
+                    android:paddingStart="11dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="11dp"
+                    android:paddingBottom="5dp"
+                    android:text="Midnight"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Exact minute alarm permission banner (Android 12+, hidden once granted) -->
+        <TextView
+            android:id="@+id/btn_exact_alarm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/pill_unselected"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingTop="9dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="9dp"
+            android:text="@string/exact_alarm_cta"
+            android:textColor="@color/cream"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
+
+        <!-- Compact Settings Card with Dropdown Rows & Expandable Sliders -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/panel_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/settings_heading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:letterSpacing="0.03"
+                android:text="@string/settings_title"
+                android:textColor="@color/cream"
+                android:textSize="16sp" />
+
+            <!-- 1. On Tap Open -->
+            <LinearLayout
+                android:id="@+id/row_tap_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/label_tap_action"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_tap_action"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/value_tap_action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:singleLine="true"
+                    android:text="Alarm / Clock"
+                    android:textColor="@color/cream"
+                    android:textSize="13sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down" />
+            </LinearLayout>
+
+            <!-- Moon / House / 1-Line specific settings -->
+            <LinearLayout
+                android:id="@+id/moon_house_settings_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <!-- 2. Theme (Device / Dark / Light) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/theme_device"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_unselected"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/theme_device"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/theme_dark"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_selected"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/theme_dark"
+                    android:textColor="@color/card_bg"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/theme_light"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/pill_unselected"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/theme_light"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <!-- 3. Background Opacity Dropdown (expands slider inline) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/row_opacity_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="11dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="11dp">
+
+                    <TextView
+                        android:id="@+id/label_opacity"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_opacity"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/opacity_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:text="100%"
+                        android:textColor="@color/cream"
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:id="@+id/chevron_opacity"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/panel_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="12dp"
+                    android:visibility="gone">
+
+                    <SeekBar
+                        android:id="@+id/seek_opacity"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="100"
+                        android:progress="100"
+                        android:progressTint="@color/cream"
+                        android:thumbTint="@color/cream" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 4. Font Size Dropdown (expands slider inline) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/row_font_size_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="11dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="11dp">
+
+                    <TextView
+                        android:id="@+id/label_font_size"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Font Size"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/font_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:text="100%"
+                        android:textColor="@color/cream"
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:id="@+id/chevron_font_size"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/panel_font_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="12dp"
+                    android:visibility="gone">
+
+                    <SeekBar
+                        android:id="@+id/seek_font_size"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="80"
+                        android:progress="40"
+                        android:progressTint="@color/cream"
+                        android:thumbTint="@color/cream" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 5. Time & Date Color Dropdown (opens Color Picker Modal) -->
+            <LinearLayout
+                android:id="@+id/row_text_color"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/label_text_color"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Time &amp; Date Color"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="13.5sp" />
+
+                <View
+                    android:id="@+id/dot_text_color"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="7dp" />
+
+                <TextView
+                    android:id="@+id/value_text_color"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:singleLine="true"
+                    android:text="Follow Theme"
+                    android:textColor="@color/cream"
+                    android:textSize="12.5sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down" />
+            </LinearLayout>
+
+            <!-- 6. Image & Time Position Dropdown (opens selector menu) -->
+            <LinearLayout
+                android:id="@+id/row_layout_pos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="11dp">
+
+                <TextView
+                    android:id="@+id/label_layout_pos"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Image &amp; Time Position"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/value_layout_pos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:singleLine="true"
+                    android:text="Auto"
+                    android:textColor="@color/cream"
+                    android:textSize="12.5sp" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down" />
+            </LinearLayout>
+
+            <!-- 7. Show Moon / Scene Switch -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:id="@+id/label_show_artwork"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_show_artwork"
+                    android:textColor="@color/cream_muted"
+                    android:textSize="13.5sp" />
+
+                <Switch
+                    android:id="@+id/switch_artwork"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:thumbTint="@color/cream"
+                    android:trackTint="@color/moon_outline" />
+            </LinearLayout>
+
+            <!-- 8. Artwork Style Dropdown (opens Split List + Live Image Preview Modal w/ Remove Sky & Blur!) -->
+            <LinearLayout
+                android:id="@+id/row_browse_styles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/row_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="9dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="9dp">
+
+                <ImageView
+                    android:id="@+id/style_row_thumb"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="10dp"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/label_all_styles"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Artwork Style &amp; Effects (62)"
+                        android:textColor="@color/cream_period"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/value_selected_style"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:singleLine="true"
+                        android:text="Minimal Moon · Core"
+                        android:textColor="@color/cream"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down" />
+            </LinearLayout>
+
+            <!-- 9. Image Position & Size Dropdown (expands inline + drag directly on preview!) -->
+            <LinearLayout
+                android:id="@+id/img_adjust_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/row_bg"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/row_img_adjust_toggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="11dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="11dp">
+
+                    <TextView
+                        android:id="@+id/label_img_adjust"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Adjust Image Position &amp; Size"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/value_img_adjust"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:text="100%"
+                        android:textColor="@color/cream"
+                        android:textSize="12sp" />
+
+                    <ImageView
+                        android:id="@+id/chevron_img_adjust"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/panel_img_adjust"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="12dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/label_img_hint"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tip: Drag directly on preview above"
+                            android:textColor="@color/cream_period"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/btn_reset_img_pos"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/pill_unselected"
+                            android:paddingStart="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="3dp"
+                            android:text="Reset"
+                            android:textColor="@color/cream_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/label_img_y"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Vertical (Up / Down)"
+                            android:textColor="@color/cream_period"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/img_y_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textColor="@color/cream"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/seek_img_y"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:max="60"
+                        android:progress="30"
+                        android:progressTint="@color/cream"
+                        android:thumbTint="@color/cream" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/label_img_x"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Horizontal (Left / Right)"
+                            android:textColor="@color/cream_period"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/img_x_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0%"
+                            android:textColor="@color/cream"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/seek_img_x"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:max="60"
+                        android:progress="30"
+                        android:progressTint="@color/cream"
+                        android:thumbTint="@color/cream" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/label_img_scale"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Image Size"
+                            android:textColor="@color/cream_period"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/img_scale_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="100%"
+                            android:textColor="@color/cream"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/seek_img_scale"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="65"
+                        android:progress="35"
+                        android:progressTint="@color/cream"
+                        android:thumbTint="@color/cream" />
+                </LinearLayout>
+            </LinearLayout>
+            </LinearLayout>
+
+            <!-- City Sky & Weather options (shown inline when a City Sky style is active) -->
+            <LinearLayout
+                android:id="@+id/city_sky_settings_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- City Dropdown -->
+                <LinearLayout
+                    android:id="@+id/row_city_select"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/row_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp">
+
+                    <TextView
+                        android:id="@+id/label_city_select"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="City Skyline"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="13.5sp" />
+
+                    <TextView
+                        android:id="@+id/value_city_select"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:singleLine="true"
+                        android:text="Mumbai · Marine Drive"
+                        android:textColor="@color/cream"
+                        android:textSize="12.5sp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down" />
+                </LinearLayout>
+
+                <!-- Temperature Unit (°C / °F) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/temp_unit_c"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/pill_selected"
+                        android:gravity="center"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="Celsius (°C)"
+                        android:textColor="@color/card_bg"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/temp_unit_f"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/pill_unselected"
+                        android:gravity="center"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:text="Fahrenheit (°F)"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <!-- Weather State Dropdown + Refresh Button -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/row_weather_select"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/row_bg"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:id="@+id/label_weather_select"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Weather"
+                            android:textColor="@color/cream_muted"
+                            android:textSize="13.5sp" />
+
+                        <TextView
+                            android:id="@+id/value_weather_select"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:singleLine="true"
+                            android:text="Auto (Live)"
+                            android:textColor="@color/cream"
+                            android:textSize="12.5sp" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron_down" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btn_refresh_weather"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/button_bg"
+                        android:gravity="center"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp"
+                        android:text="↻ Sync"
+                        android:textColor="@color/cream"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/weather_status_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Live weather via Open-Meteo (30-min cache + offline fallback)."
+                    android:textColor="@color/cream_period"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/hint_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/tap_alarm_hint"
+            android:textColor="@color/cream_period"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+</ScrollView>

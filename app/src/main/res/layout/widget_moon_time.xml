@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Layer 1: Rounded background supporting exact transparency (0-100%) and themes -->
+    <ImageView
+        android:id="@+id/widget_bg_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
+
+    <!-- Layer 2: Full-bleed edge-to-edge art (left flush, full height, blurred ONLY on right) -->
+    <ImageView
+        android:id="@+id/fullbleed_art_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
+    <!-- Layer 3: Foreground content -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="14dp">
+
+        <ImageView
+            android:id="@+id/moon_image"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.39"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/widget_name"
+            android:scaleType="fitCenter"
+            android:src="@drawable/moon_placeholder" />
+
+        <!-- High-res EB Garamond bitmap clock (immune to launcher font overrides) -->
+        <ImageView
+            android:id="@+id/clock_image"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.61"
+            android:contentDescription="@string/widget_name"
+            android:paddingStart="8dp"
+            android:scaleType="fitCenter" />
+    </LinearLayout>
+</FrameLayout>

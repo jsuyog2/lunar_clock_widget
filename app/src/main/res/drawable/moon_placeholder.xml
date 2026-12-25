@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Dark lunar disc -->
+    <path
+        android:fillColor="#2A2D38"
+        android:pathData="M60,2 A58,58 0 1,1 59.99,2 Z" />
+    <!-- Default preview: waxing gibbous (~85% lit on right) -->
+    <path
+        android:fillColor="#F1EAD8"
+        android:pathData="M60,2 A58,58 0 0,1 60,118 A39,58 0 0,1 60,2 Z" />
+    <!-- Faint outline -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="1"
+        android:strokeColor="#24F1EAD8"
+        android:pathData="M60,2 A58,58 0 1,1 59.99,2 Z" />
+</vector>

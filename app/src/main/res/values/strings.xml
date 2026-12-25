@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Moon &amp; Time</string>
+    <string name="widget_name">Moon &amp; Time</string>
+    <string name="widget_description">Minimal 2:1 moon phase or house sky scene with date and clock</string>
+    <string name="one_line_widget_name">Moon &amp; Time (One-Line)</string>
+    <string name="one_line_widget_description">Minimal single-line time and date widget</string>
+    <string name="city_sky_widget_name">City Sky &amp; Clock</string>
+    <string name="city_sky_widget_description">Dynamic city skyline, live weather, sun/moon arc, and 20 aesthetic themes</string>
+
+    <string name="settings_title">Widget Settings</string>
+    <string name="preview_standard">2:1 Widget</string>
+    <string name="preview_compact">Small (2×2)</string>
+    <string name="preview_oneline">One-Line</string>
+    <string name="preview_city_sky">City Sky</string>
+
+    <string name="label_theme">Theme</string>
+    <string name="theme_device">Device</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+
+    <string name="label_opacity">Background Opacity</string>
+    <string name="label_show_artwork">Show Moon / Scene</string>
+    <string name="label_scene_style">Artwork Style</string>
+    <string name="style_moon">Minimal Moon</string>
+    <string name="style_real_moon">Actual Moon</string>
+    <string name="style_house">Minimal Home</string>
+    <string name="style_oil_home">Oil Paint Home</string>
+    <string name="style_anime_home">Anime Home</string>
+    <string name="label_remove_sky_bg">Remove Sky Background</string>
+    <string name="label_edge_blur">Soft Edge Blur</string>
+
+    <string name="label_tap_action">On Tap Open</string>
+    <string name="tap_action_change">Change</string>
+    <string name="exact_alarm_cta">Allow exact minute clock updates →</string>
+
+    <string name="play_day_cycle">Preview 24h Sky</string>
+    <string name="stop_day_cycle">Live Time</string>
+
+    <string name="add_standard_widget">Add 2:1 Widget</string>
+    <string name="add_oneline_widget">Add 1-Line Widget</string>
+    <string name="tap_alarm_hint">Open Moon &amp; Time or long-press the widget to change settings.</string>
+    <string name="pin_not_supported">Long-press your Home Screen, open Widgets, and add Moon &amp; Time.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adaptive widget colors (Dark when system is in Dark mode) -->
+    <color name="widget_card_bg">#16181F</color>
+    <color name="widget_card_stroke">#14F1EAD8</color>
+    <color name="widget_text_primary">#F1EAD8</color>
+    <color name="widget_text_muted">#C7F1EAD8</color>
+    <color name="widget_text_period">#B8F1EAD8</color>
+</resources>
