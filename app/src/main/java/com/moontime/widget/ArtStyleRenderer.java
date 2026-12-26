@@ -110,6 +110,28 @@ public final class ArtStyleRenderer {
             int imgOffsetYPct,
             int imgScalePct
     ) {
+        return renderFullBleed(ctx, styleId, timeMillis, cardW, cardH, cardCornerRadius,
+                isDark, artSide, edgeBlurPercent, false, hourOverride, animPhase,
+                imgOffsetXPct, imgOffsetYPct, imgScalePct);
+    }
+
+    public static Bitmap renderFullBleed(
+            Context ctx,
+            int styleId,
+            long timeMillis,
+            int cardW,
+            int cardH,
+            float cardCornerRadius,
+            boolean isDark,
+            int artSide,
+            int edgeBlurPercent,
+            boolean removeSkyBg,
+            float hourOverride,
+            float animPhase,
+            int imgOffsetXPct,
+            int imgOffsetYPct,
+            int imgScalePct
+    ) {
         Bitmap result = Bitmap.createBitmap(cardW, cardH, Bitmap.Config.ARGB_8888);
         Canvas outCanvas = new Canvas(result);
 
@@ -117,7 +139,7 @@ public final class ArtStyleRenderer {
         DayCycle.State st = DayCycle.sample(hourFloat);
         DayCycle.CelestialArc arc = DayCycle.sampleArc(hourFloat);
         boolean isDay = st.sunAmount > 0.5f;
-        float blurT = Math.max(0.08f, Math.min(1f, edgeBlurPercent / 100f));
+        float blurT = Math.max(0f, Math.min(1f, edgeBlurPercent / 100f));
         float oxFrac = imgOffsetXPct / 100f;
         float oyFrac = imgOffsetYPct / 100f;
         float hScale = Math.max(0.50f, Math.min(3.50f, imgScalePct / 100f));
@@ -126,7 +148,9 @@ public final class ArtStyleRenderer {
         Canvas lc = new Canvas(sceneLayer);
 
         if (artSide == SIDE_LEFT || artSide == SIDE_RIGHT) {
-            float sceneW = Math.min(cardW * 0.64f, cardH * 1.32f);
+            float sceneW = (styleId == ArtStyle.MUMBAI_3D_BLOCK)
+                    ? Math.min(cardW * 0.70f, cardH * 1.48f)
+                    : Math.min(cardW * 0.64f, cardH * 1.32f);
             float unit = Math.min(sceneW, cardH);
             float sl = (artSide == SIDE_LEFT) ? 0f : (cardW - sceneW);
             float sr = sl + sceneW;
@@ -151,22 +175,24 @@ public final class ArtStyleRenderer {
                 drawTimelapseScene(ctx, lc, sl, 0f, sr, cardH, hourFloat, oxFrac, oyFrac, hScale);
             } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
                 Mumbai3DBlockRenderer.drawScene(ctx, lc, sl, 0f, sr, cardH, hourFloat, timeMillis,
-                        st, true, oxFrac, oyFrac, hScale, animPhase);
+                        st, !removeSkyBg, oxFrac, oyFrac, hScale, animPhase);
             } else {
                 drawCompleteStyleScene(ctx, lc, styleId, sl, 0f, sr, cardH, hillTopY, horizonY,
                         unit, sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
                         houseLeft, houseTop, houseSize,
-                        timeMillis, st, isDark, isDay, true, animPhase);
+                        timeMillis, st, isDark, isDay, !removeSkyBg, animPhase);
             }
 
-            float fadeSpan = sceneW * (0.22f + 0.30f * blurT);
-            float fadeStart = (artSide == SIDE_LEFT) ? (sr - fadeSpan) : (sl + fadeSpan);
-            float fadeEnd = (artSide == SIDE_LEFT) ? sr : sl;
-            blendEdgeBlurStrip(lc, sceneLayer, cardW, cardH, fadeStart, fadeEnd, false, artSide == SIDE_RIGHT);
-            applyDirectionalFadeMask(lc, cardW, cardH, fadeStart, fadeEnd, false);
+            if (!removeSkyBg && edgeBlurPercent > 0) {
+                float fadeSpan = sceneW * (0.22f + 0.30f * blurT);
+                float fadeStart = (artSide == SIDE_LEFT) ? (sr - fadeSpan) : (sl + fadeSpan);
+                float fadeEnd = (artSide == SIDE_LEFT) ? sr : sl;
+                blendEdgeBlurStrip(lc, sceneLayer, cardW, cardH, fadeStart, fadeEnd, false, artSide == SIDE_RIGHT);
+                applyDirectionalFadeMask(lc, cardW, cardH, fadeStart, fadeEnd, false);
+            }
         } else {
             // Raised default baseline so the house sits cleanly ABOVE the date/time (yellow marker line)
-            float sceneH = cardH * 0.62f;
+            float sceneH = (styleId == ArtStyle.MUMBAI_3D_BLOCK) ? cardH * 0.66f : cardH * 0.62f;
             float unit = Math.min(cardW, sceneH);
             float stY = (artSide == SIDE_TOP) ? 0f : (cardH - sceneH);
             float sbY = stY + sceneH;
@@ -193,19 +219,21 @@ public final class ArtStyleRenderer {
                 drawTimelapseScene(ctx, lc, 0f, stY, cardW, sbY, hourFloat, oxFrac, oyFrac, hScale);
             } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
                 Mumbai3DBlockRenderer.drawScene(ctx, lc, 0f, stY, cardW, sbY, hourFloat, timeMillis,
-                        st, true, oxFrac, oyFrac, hScale, animPhase);
+                        st, !removeSkyBg, oxFrac, oyFrac, hScale, animPhase);
             } else {
                 drawCompleteStyleScene(ctx, lc, styleId, 0f, stY, cardW, sbY, hillTopY, horizonY,
                         unit * 0.92f, sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
                         houseLeft, houseTop, houseSize,
-                        timeMillis, st, isDark, isDay, true, animPhase);
+                        timeMillis, st, isDark, isDay, !removeSkyBg, animPhase);
             }
 
-            float fadeSpan = sceneH * (0.20f + 0.24f * blurT);
-            float fadeStart = (artSide == SIDE_TOP) ? (sbY - fadeSpan) : (stY + fadeSpan);
-            float fadeEnd = (artSide == SIDE_TOP) ? sbY : stY;
-            blendEdgeBlurStrip(lc, sceneLayer, cardW, cardH, fadeStart, fadeEnd, true, artSide == SIDE_BOTTOM);
-            applyDirectionalFadeMask(lc, cardW, cardH, fadeStart, fadeEnd, true);
+            if (!removeSkyBg && edgeBlurPercent > 0) {
+                float fadeSpan = sceneH * (0.20f + 0.24f * blurT);
+                float fadeStart = (artSide == SIDE_TOP) ? (sbY - fadeSpan) : (stY + fadeSpan);
+                float fadeEnd = (artSide == SIDE_TOP) ? sbY : stY;
+                blendEdgeBlurStrip(lc, sceneLayer, cardW, cardH, fadeStart, fadeEnd, true, artSide == SIDE_BOTTOM);
+                applyDirectionalFadeMask(lc, cardW, cardH, fadeStart, fadeEnd, true);
+            }
         }
 
         float inset = 1.5f;

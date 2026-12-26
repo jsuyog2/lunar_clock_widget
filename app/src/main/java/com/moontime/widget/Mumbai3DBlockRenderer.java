@@ -124,7 +124,9 @@ public final class Mumbai3DBlockRenderer {
         RectF dst = new RectF(dx, dy, dx + fitW, dy + fitH);
 
         canvas.save();
-        canvas.clipRect(l, t, r, b);
+        if (hasSkyBg) {
+            canvas.clipRect(l, t, r, b);
+        }
 
         // 1) Optional atmospheric sky background
         if (hasSkyBg) {

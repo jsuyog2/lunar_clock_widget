@@ -1585,7 +1585,8 @@ public class MainActivity extends Activity {
                     this, nowMs, w, h, r, isDark, isOil, artSide, edgeBlur, hourParam, animPhase, ox, oy, sc);
         }
         return ArtStyleRenderer.renderFullBleed(
-                this, style, nowMs, w, h, r, isDark, artSide, edgeBlur, hourParam, animPhase, ox, oy, sc);
+                this, style, nowMs, w, h, r, isDark, artSide, edgeBlur, WidgetPrefs.isRemoveSkyBg(this),
+                hourParam, animPhase, ox, oy, sc);
     }
 
     private int alignForArtSide(boolean showArt, int artSide) {
@@ -1622,9 +1623,8 @@ public class MainActivity extends Activity {
         int periodColor = WidgetPrefs.getEffectivePeriodTextColor(this, isDark);
         boolean isCityStyle = showArt && ArtStyle.isCitySkyStyle(style);
         boolean useFullBleed = showArt
-                && WidgetPrefs.isIllustratedHouseStyle(style)
-                && !removeBg
-                && edgeBlur > 0;
+                && ((WidgetPrefs.isIllustratedHouseStyle(style) && !removeBg && edgeBlur > 0)
+                        || style == ArtStyle.MUMBAI_3D_BLOCK);
 
         if (activeTab == TAB_ONELINE) {
             previewOlClockImg.setImageBitmap(ClockBitmapRenderer.renderOneLineClock(

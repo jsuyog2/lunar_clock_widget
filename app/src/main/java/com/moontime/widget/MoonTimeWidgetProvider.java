@@ -242,9 +242,8 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
 
         // Layer 2 vs Layer 3: Full-bleed directional blur when illustrated house + Sky ON + Blur > 0
         boolean useFullBleed = showArtwork
-                && WidgetPrefs.isIllustratedHouseStyle(artworkStyle)
-                && !removeSkyBg
-                && edgeBlur > 0;
+                && ((WidgetPrefs.isIllustratedHouseStyle(artworkStyle) && !removeSkyBg && edgeBlur > 0)
+                        || artworkStyle == ArtStyle.MUMBAI_3D_BLOCK);
 
         if (!showArtwork) {
             views.setViewVisibility(R.id.fullbleed_art_image, View.GONE);
@@ -259,8 +258,8 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
                 );
             } else {
                 bleed = ArtStyleRenderer.renderFullBleed(
-                        context, artworkStyle, now, bgW, bgH, bgR, isDark, artSide, edgeBlur, -1f, 0f,
-                        imgOffsetX, imgOffsetY, imgScale
+                        context, artworkStyle, now, bgW, bgH, bgR, isDark, artSide, edgeBlur, removeSkyBg,
+                        -1f, 0f, imgOffsetX, imgOffsetY, imgScale
                 );
             }
             views.setImageViewBitmap(R.id.fullbleed_art_image, bleed);
