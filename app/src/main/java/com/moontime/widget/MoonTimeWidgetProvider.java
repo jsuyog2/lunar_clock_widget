@@ -265,10 +265,10 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
             }
             long gen = now / 1000L;
             for (int i = 0; i < flipperIds.length; i++) {
-                float periodicPhase = (float) (2.0 * Math.PI * i / flipperIds.length);
+                float encodedSlot = -(100f + i);
                 Bitmap frameBmp = ArtStyleRenderer.renderFullBleed(
                         context, artworkStyle, now, bgW, bgH, bgR, isDark, artSide, edgeBlur, removeSkyBg,
-                        -1f, periodicPhase, imgOffsetX, imgOffsetY, imgScale
+                        -1f, encodedSlot, imgOffsetX, imgOffsetY, imgScale
                 );
                 String fname = prefix + "f" + i + "_" + gen + ".png";
                 java.io.File outFile = new java.io.File(frameDir, fname);
@@ -281,6 +281,7 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
                 );
                 views.setImageViewUri(flipperIds[i], uri);
             }
+            views.setInt(R.id.fullbleed_art_flipper, "setFlipInterval", WidgetPrefs.getAnimIntervalMs(context));
             views.setViewVisibility(R.id.fullbleed_art_image, View.GONE);
             views.setViewVisibility(R.id.fullbleed_art_flipper, View.VISIBLE);
             views.setContentDescription(R.id.fullbleed_art_flipper, ArtStyle.get(artworkStyle).name);

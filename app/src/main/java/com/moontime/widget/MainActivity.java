@@ -147,6 +147,8 @@ public class MainActivity extends Activity {
     private SeekBar seekImgX;
     private TextView imgScaleValue;
     private SeekBar seekImgScale;
+    private TextView animSpeedValue;
+    private SeekBar seekAnimSpeed;
 
     private TextView valueTapAction;
     private TextView tapAlarm;
@@ -181,7 +183,8 @@ public class MainActivity extends Activity {
     private final Runnable animRunnable = new Runnable() {
         @Override
         public void run() {
-            animPhase += 0.09f;
+            float speedScale = WidgetPrefs.getAnimSpeed(MainActivity.this) / 50f;
+            animPhase += 0.09f * speedScale;
             if (animatingCycle) {
                 cycleHour += 0.08f;
                 if (cycleHour >= 24f) cycleHour -= 24f;
@@ -328,6 +331,8 @@ public class MainActivity extends Activity {
         seekImgX = findViewById(R.id.seek_img_x);
         imgScaleValue = findViewById(R.id.img_scale_value);
         seekImgScale = findViewById(R.id.seek_img_scale);
+        animSpeedValue = findViewById(R.id.anim_speed_value);
+        seekAnimSpeed = findViewById(R.id.seek_anim_speed);
 
         valueTapAction = findViewById(R.id.value_tap_action);
         tapAlarm = findViewById(R.id.tap_alarm);
@@ -607,6 +612,22 @@ public class MainActivity extends Activity {
                 if (fromUser) {
                     WidgetPrefs.setImgScale(MainActivity.this, val);
                     updateArtworkAndPreviewClock();
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                WidgetPrefs.refreshAllWidgets(MainActivity.this);
+            }
+        });
+
+        seekAnimSpeed.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int val = progress + 10;
+                int ms = Math.max(150, Math.round(1150f - val * 10f));
+                animSpeedValue.setText(val + "% (" + String.format(Locale.US, "%.2fs", ms / 1000f) + ")");
+                if (fromUser) {
+                    WidgetPrefs.setAnimSpeed(MainActivity.this, val);
                 }
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -1417,6 +1438,11 @@ public class MainActivity extends Activity {
         imgYValue.setText(formatSignedPercent(oy));
         seekImgScale.setProgress(sc - 50);
         imgScaleValue.setText(sc + "%");
+
+        int spd = WidgetPrefs.getAnimSpeed(this);
+        int spdMs = WidgetPrefs.getAnimIntervalMs(this);
+        seekAnimSpeed.setProgress(spd - 10);
+        animSpeedValue.setText(spd + "% (" + String.format(Locale.US, "%.2fs", spdMs / 1000f) + ")");
 
         syncDayPartPills();
         updateCycleOverlay();

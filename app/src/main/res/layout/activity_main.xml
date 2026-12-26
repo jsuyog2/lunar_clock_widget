@@ -925,8 +925,41 @@
                         android:id="@+id/seek_img_scale"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
                         android:max="300"
                         android:progress="50"
+                        android:progressTint="@color/cream"
+                        android:thumbTint="@color/cream" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/label_anim_speed"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Animation Speed"
+                            android:textColor="@color/cream_period"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/anim_speed_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="40% (0.75s)"
+                            android:textColor="@color/cream"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <SeekBar
+                        android:id="@+id/seek_anim_speed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:max="90"
+                        android:progress="30"
                         android:progressTint="@color/cream"
                         android:thumbTint="@color/cream" />
                 </LinearLayout>
