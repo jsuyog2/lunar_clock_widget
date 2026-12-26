@@ -18,8 +18,8 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex" "$PROJ/dist"
   --java "$OUT/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 35 \
-  --version-code 22 \
-  --version-name 12.6 \
+  --version-code 23 \
+  --version-name 12.7 \
   --auto-add-overlay \
   -A "$PROJ/app/src/main/assets" \
   "$OUT/compiled_res.zip"

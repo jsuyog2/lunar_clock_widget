@@ -265,10 +265,10 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
             }
             long gen = now / 1000L;
             for (int i = 0; i < flipperIds.length; i++) {
-                float encodedFrame = -(100f + seq[i]);
+                float periodicPhase = (float) (2.0 * Math.PI * i / flipperIds.length);
                 Bitmap frameBmp = ArtStyleRenderer.renderFullBleed(
                         context, artworkStyle, now, bgW, bgH, bgR, isDark, artSide, edgeBlur, removeSkyBg,
-                        -1f, encodedFrame, imgOffsetX, imgOffsetY, imgScale
+                        -1f, periodicPhase, imgOffsetX, imgOffsetY, imgScale
                 );
                 String fname = prefix + "f" + i + "_" + gen + ".png";
                 java.io.File outFile = new java.io.File(frameDir, fname);
