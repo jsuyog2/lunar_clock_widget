@@ -247,45 +247,6 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.fullbleed_art_image, View.GONE);
             views.setViewVisibility(R.id.fullbleed_art_flipper, View.GONE);
             views.setViewVisibility(R.id.moon_image, View.GONE);
-        } else if (useFullBleed && artworkStyle == ArtStyle.MUMBAI_3D_BLOCK) {
-            int[] flipperIds = {
-                    R.id.vf_frame_0, R.id.vf_frame_1, R.id.vf_frame_2, R.id.vf_frame_3, R.id.vf_frame_4,
-                    R.id.vf_frame_5, R.id.vf_frame_6, R.id.vf_frame_7, R.id.vf_frame_8, R.id.vf_frame_9
-            };
-            // Seamless ping-pong sequence across the 15 upscaled Zip frames
-            int[] seq = {1, 3, 5, 7, 9, 11, 13, 15, 11, 6};
-            java.io.File frameDir = new java.io.File(context.getCacheDir(), "widget_frames");
-            if (!frameDir.exists()) frameDir.mkdirs();
-            String prefix = "w_" + appWidgetId + "_";
-            java.io.File[] oldFiles = frameDir.listFiles();
-            if (oldFiles != null) {
-                for (java.io.File f : oldFiles) {
-                    if (f.getName().startsWith(prefix)) f.delete();
-                }
-            }
-            long gen = now / 1000L;
-            for (int i = 0; i < flipperIds.length; i++) {
-                float encodedSlot = -(100f + i);
-                Bitmap frameBmp = ArtStyleRenderer.renderFullBleed(
-                        context, artworkStyle, now, bgW, bgH, bgR, isDark, artSide, edgeBlur, removeSkyBg,
-                        -1f, encodedSlot, imgOffsetX, imgOffsetY, imgScale
-                );
-                String fname = prefix + "f" + i + "_" + gen + ".png";
-                java.io.File outFile = new java.io.File(frameDir, fname);
-                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile)) {
-                    frameBmp.compress(Bitmap.CompressFormat.PNG, 92, fos);
-                } catch (Exception ignored) {}
-                frameBmp.recycle();
-                android.net.Uri uri = android.net.Uri.parse(
-                        "content://" + WidgetFrameProvider.AUTHORITY + "/" + fname
-                );
-                views.setImageViewUri(flipperIds[i], uri);
-            }
-            views.setInt(R.id.fullbleed_art_flipper, "setFlipInterval", WidgetPrefs.getAnimIntervalMs(context));
-            views.setViewVisibility(R.id.fullbleed_art_image, View.GONE);
-            views.setViewVisibility(R.id.fullbleed_art_flipper, View.VISIBLE);
-            views.setContentDescription(R.id.fullbleed_art_flipper, ArtStyle.get(artworkStyle).name);
-            views.setViewVisibility(R.id.moon_image, View.INVISIBLE);
         } else if (useFullBleed) {
             views.setViewVisibility(R.id.fullbleed_art_flipper, View.GONE);
             Bitmap bleed;

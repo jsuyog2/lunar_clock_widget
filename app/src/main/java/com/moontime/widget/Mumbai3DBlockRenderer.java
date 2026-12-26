@@ -12,17 +12,18 @@ import java.io.InputStream;
 import java.util.HashMap;
 
 /**
- * Renders the animated "Mumbai 3D City Block" style using the 60 HD frames
- * extracted from the user's full-day video (daytime -> sunset -> night),
- * complete with real cars, boats, trees, people, waves, and night lights.
+ * Renders the "Mumbai 3D City Block" style using the 60 HD frames extracted from green.mp4,
+ * mapped smoothly across the full 24-hour day-to-night cycle based on the current time.
  */
 public final class Mumbai3DBlockRenderer {
     private static final HashMap<String, Bitmap> assetCache = new HashMap<>();
 
-    // Ping-pong indices for the 10-frame Home Screen ViewFlipper within a segment
-    private static final float[] SLOT_FRACS = {
-            0.00f, 0.22f, 0.44f, 0.67f, 0.89f, 1.00f, 0.78f, 0.56f, 0.33f, 0.11f
-    };
+    // Hours since 05:00 (0.0 .. 24.0) mapped to frame index (0.0 .. 59.0)
+    // 05:00 (0h) -> 0 (sunrise), 08:00 (3h) -> 8 (morning), 13:00 (8h) -> 18 (noon),
+    // 16:30 (11.5h) -> 26 (afternoon), 19:00 (14h) -> 36 (evening/sunset),
+    // 22:30 (17.5h) -> 48 (night), 05:00 (24h) -> 59 (midnight/predawn)
+    private static final float[] CYCLE_HOURS = {0f, 3f, 8f, 11.5f, 14f, 17.5f, 24f};
+    private static final float[] CYCLE_FRAMES = {0f, 8f, 18f, 26f, 36f, 48f, 59f};
 
     private Mumbai3DBlockRenderer() {}
 
@@ -57,43 +58,22 @@ public final class Mumbai3DBlockRenderer {
             float animPhase
     ) {
         float hNorm = ((hourFloat % 24f) + 24f) % 24f;
+        // Shift so 05:00 is 0.0 and 04:59 is 23.99
+        float shifted = (hNorm >= 5.0f) ? (hNorm - 5.0f) : (hNorm + 19.0f);
 
-        // Map 24-hour clock to the 60-frame full-day video (green.mp4):
-        // 05:00..08:00 Sunrise      -> video_00..07
-        // 08:00..13:00 Morning/Noon -> video_08..17
-        // 13:00..16:30 Afternoon    -> video_18..25
-        // 16:30..19:00 Evening/Sun  -> video_26..35
-        // 19:00..22:30 Night        -> video_36..47
-        // 22:30..05:00 Midnight     -> video_48..59
-        int segStart;
-        int segEnd;
-        if (hNorm >= 5.0f && hNorm < 8.0f) {
-            segStart = 0;  segEnd = 7;
-        } else if (hNorm >= 8.0f && hNorm < 13.0f) {
-            segStart = 8;  segEnd = 17;
-        } else if (hNorm >= 13.0f && hNorm < 16.5f) {
-            segStart = 18; segEnd = 25;
-        } else if (hNorm >= 16.5f && hNorm < 19.0f) {
-            segStart = 26; segEnd = 35;
-        } else if (hNorm >= 19.0f && hNorm < 22.5f) {
-            segStart = 36; segEnd = 47;
-        } else {
-            segStart = 48; segEnd = 59;
+        float exactFrame = 0f;
+        for (int i = 0; i < CYCLE_HOURS.length - 1; i++) {
+            if (shifted >= CYCLE_HOURS[i] && shifted <= CYCLE_HOURS[i + 1]) {
+                float span = CYCLE_HOURS[i + 1] - CYCLE_HOURS[i];
+                float frac = (span > 0f) ? (shifted - CYCLE_HOURS[i]) / span : 0f;
+                exactFrame = CYCLE_FRAMES[i] + frac * (CYCLE_FRAMES[i + 1] - CYCLE_FRAMES[i]);
+                break;
+            }
         }
 
-        int frameIdx;
-        if (animPhase <= -100f) {
-            // Discrete Home Screen ViewFlipper slot 0..9
-            int slot = Math.max(0, Math.min(9, Math.round(-animPhase - 100f)));
-            frameIdx = segStart + Math.round(SLOT_FRACS[slot] * (segEnd - segStart));
-        } else {
-            // Continuous live preview ping-pong within the current time-of-day segment
-            int span = segEnd - segStart;
-            float phase = (animPhase != 0f) ? animPhase : ((timeMillis / 600f) % 3600f);
-            float tNorm = 0.5f - 0.5f * (float) Math.cos(phase * 0.65f);
-            frameIdx = segStart + Math.round(tNorm * span);
-        }
-        frameIdx = Math.max(0, Math.min(59, frameIdx));
+        int idxA = Math.max(0, Math.min(59, (int) Math.floor(exactFrame)));
+        int idxB = Math.max(0, Math.min(59, idxA + 1));
+        float blend = exactFrame - idxA;
 
         float dstW = r - l;
         float dstH = b - t;
@@ -112,10 +92,18 @@ public final class Mumbai3DBlockRenderer {
         float dy = t + (dstH - fitH) * 0.52f + oyFrac * dstH * 0.45f;
         RectF dst = new RectF(dx, dy, dx + fitW, dy + fitH);
 
-        Bitmap frameBmp = loadAsset(ctx, "video_" + twoDigit(frameIdx) + ".webp");
-        if (frameBmp != null) {
+        Bitmap bmpA = loadAsset(ctx, "video_" + twoDigit(idxA) + ".webp");
+        if (bmpA != null) {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            canvas.drawBitmap(frameBmp, null, dst, p);
+            canvas.drawBitmap(bmpA, null, dst, p);
+            if (idxB != idxA && blend > 0.03f) {
+                Bitmap bmpB = loadAsset(ctx, "video_" + twoDigit(idxB) + ".webp");
+                if (bmpB != null) {
+                    Paint p2 = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                    p2.setAlpha(Math.round(blend * 255f));
+                    canvas.drawBitmap(bmpB, null, dst, p2);
+                }
+            }
         }
     }
 }

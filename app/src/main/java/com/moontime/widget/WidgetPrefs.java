@@ -43,7 +43,6 @@ public final class WidgetPrefs {
     public static final String KEY_SKYLINE_THEME_ID = "skyline_theme_id";// SkylineTheme ID (0..19)
     public static final String KEY_TEMP_FAHRENHEIT = "temp_fahrenheit";  // false=°C, true=°F
     public static final String KEY_WEATHER_OVERRIDE = "weather_override";// "Auto" or condition label
-    public static final String KEY_ANIM_SPEED = "anim_speed";            // 10..100 percent (default 40 = 750ms)
 
     public static final int THEME_SYSTEM = 0;
     public static final int THEME_DARK = 1;
@@ -239,20 +238,6 @@ public final class WidgetPrefs {
 
     public static void setImgScale(Context context, int percent) {
         prefs(context).edit().putInt(KEY_IMG_SCALE, clamp(percent, 50, 350)).apply();
-    }
-
-    public static int getAnimSpeed(Context context) {
-        return clamp(prefs(context).getInt(KEY_ANIM_SPEED, 40), 10, 100);
-    }
-
-    public static void setAnimSpeed(Context context, int percent) {
-        prefs(context).edit().putInt(KEY_ANIM_SPEED, clamp(percent, 10, 100)).apply();
-    }
-
-    public static int getAnimIntervalMs(Context context) {
-        int speed = getAnimSpeed(context); // 10..100
-        // 10% -> 1050ms (slow), 40% -> 750ms (default), 100% -> 150ms (fast)
-        return Math.max(150, Math.round(1150f - speed * 10f));
     }
 
     public static int getCityId(Context context) {
