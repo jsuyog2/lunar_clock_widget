@@ -62,8 +62,9 @@ public final class ArtStyle {
     public static final int WEBTOON = 39;
     public static final int INSTA_TOON = 40;
     public static final int MARINE_DRIVE_TIMELAPSE = 41;
+    public static final int MUMBAI_3D_BLOCK = 42;
 
-    public static final int MAX_ID = MARINE_DRIVE_TIMELAPSE;
+    public static final int MAX_ID = MUMBAI_3D_BLOCK;
 
     public static final class Info {
         public final int id;
@@ -98,6 +99,7 @@ public final class ArtStyle {
             new Info(OIL_PAINT_HOME, CAT_CORE, "Oil Paint Home", "Impasto Van Gogh swirls", true, true),
             new Info(ANIME_HOME, CAT_CORE, "Anime Home", "Luminous Ghibli / Shinkai sky", true, true),
             new Info(MARINE_DRIVE_TIMELAPSE, CAT_CORE, "Marine Drive 24h", "Full-day sunrise-to-night timelapse", true, true),
+            new Info(MUMBAI_3D_BLOCK, CAT_CORE, "Mumbai 3D City Block", "Live Gateway & Taj + 30-day lunar", true, true),
 
             // Painting & Traditional Media
             new Info(ACRYLIC, CAT_PAINTING, "Acrylic", "Bold flat-brush textured strokes", true, true),

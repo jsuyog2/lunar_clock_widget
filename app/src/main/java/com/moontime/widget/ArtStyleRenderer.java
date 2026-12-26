@@ -149,6 +149,9 @@ public final class ArtStyleRenderer {
 
             if (styleId == ArtStyle.MARINE_DRIVE_TIMELAPSE) {
                 drawTimelapseScene(ctx, lc, sl, 0f, sr, cardH, hourFloat, oxFrac, oyFrac, hScale);
+            } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
+                Mumbai3DBlockRenderer.drawScene(ctx, lc, sl, 0f, sr, cardH, hourFloat, timeMillis,
+                        st, true, oxFrac, oyFrac, hScale, animPhase);
             } else {
                 drawCompleteStyleScene(ctx, lc, styleId, sl, 0f, sr, cardH, hillTopY, horizonY,
                         unit, sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
@@ -188,6 +191,9 @@ public final class ArtStyleRenderer {
 
             if (styleId == ArtStyle.MARINE_DRIVE_TIMELAPSE) {
                 drawTimelapseScene(ctx, lc, 0f, stY, cardW, sbY, hourFloat, oxFrac, oyFrac, hScale);
+            } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
+                Mumbai3DBlockRenderer.drawScene(ctx, lc, 0f, stY, cardW, sbY, hourFloat, timeMillis,
+                        st, true, oxFrac, oyFrac, hScale, animPhase);
             } else {
                 drawCompleteStyleScene(ctx, lc, styleId, 0f, stY, cardW, sbY, hillTopY, horizonY,
                         unit * 0.92f, sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
@@ -267,6 +273,11 @@ public final class ArtStyleRenderer {
         float moonY = horizonY - (float) Math.sin(moonAng) * arcRy;
 
         if (removeBg && styleId != ArtStyle.MARINE_DRIVE_TIMELAPSE) {
+            if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
+                Mumbai3DBlockRenderer.drawScene(ctx, canvas, 0f, 0f, s, s, hourFloat, timeMillis,
+                        st, false, imgOffsetXPct / 100f, imgOffsetYPct / 100f, hScale, animPhase);
+                return result;
+            }
             drawStyledCelestial(ctx, canvas, styleId, s, 0f, 0f, s, s,
                     sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
                     timeMillis, st, isDark, false, animPhase);
@@ -290,6 +301,9 @@ public final class ArtStyleRenderer {
         if (styleId == ArtStyle.MARINE_DRIVE_TIMELAPSE) {
             drawTimelapseScene(ctx, canvas, frame.left, frame.top, frame.right, frame.bottom,
                     hourFloat, imgOffsetXPct / 100f, imgOffsetYPct / 100f, hScale);
+        } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
+            Mumbai3DBlockRenderer.drawScene(ctx, canvas, frame.left, frame.top, frame.right, frame.bottom,
+                    hourFloat, timeMillis, st, true, imgOffsetXPct / 100f, imgOffsetYPct / 100f, hScale, animPhase);
         } else {
             drawCompleteStyleScene(ctx, canvas, styleId,
                     frame.left, frame.top, frame.right, frame.bottom, hillTopY, horizonY,

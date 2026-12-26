@@ -791,7 +791,7 @@
                         android:id="@+id/label_all_styles"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Artwork Style &amp; Effects (62)"
+                        android:text="Artwork Style &amp; Effects (63)"
                         android:textColor="@color/cream_period"
                         android:textSize="11sp" />
 
