@@ -22,6 +22,25 @@
         android:scaleType="fitXY"
         android:visibility="gone" />
 
+    <ViewFlipper
+        android:id="@+id/fullbleed_art_flipper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:autoStart="true"
+        android:flipInterval="150"
+        android:visibility="gone">
+        <ImageView android:id="@+id/vf_frame_0" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_1" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_2" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_3" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_4" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_5" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_6" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_7" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_8" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+        <ImageView android:id="@+id/vf_frame_9" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@null" android:scaleType="fitXY" />
+    </ViewFlipper>
+
     <!-- Layer 3: Vertical layout (centered clock TOP, artwork slot BOTTOM) -->
     <LinearLayout
         android:layout_width="match_parent"

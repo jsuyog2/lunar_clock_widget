@@ -105,5 +105,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/city_sky_widget_info" />
         </receiver>
+
+        <provider
+            android:name=".WidgetFrameProvider"
+            android:authorities="com.moontime.widget.frames"
+            android:exported="true" />
     </application>
 </manifest>
