@@ -175,7 +175,7 @@ public final class ArtStyleRenderer {
                 drawTimelapseScene(ctx, lc, sl, 0f, sr, cardH, hourFloat, oxFrac, oyFrac, hScale);
             } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
                 Mumbai3DBlockRenderer.drawScene(ctx, lc, sl, 0f, sr, cardH, hourFloat, timeMillis,
-                        st, !removeSkyBg, oxFrac, oyFrac, hScale, animPhase);
+                        st, false, oxFrac, oyFrac, hScale, animPhase);
             } else {
                 drawCompleteStyleScene(ctx, lc, styleId, sl, 0f, sr, cardH, hillTopY, horizonY,
                         unit, sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
@@ -183,7 +183,7 @@ public final class ArtStyleRenderer {
                         timeMillis, st, isDark, isDay, !removeSkyBg, animPhase);
             }
 
-            if (!removeSkyBg && edgeBlurPercent > 0) {
+            if (!removeSkyBg && edgeBlurPercent > 0 && styleId != ArtStyle.MUMBAI_3D_BLOCK) {
                 float fadeSpan = sceneW * (0.22f + 0.30f * blurT);
                 float fadeStart = (artSide == SIDE_LEFT) ? (sr - fadeSpan) : (sl + fadeSpan);
                 float fadeEnd = (artSide == SIDE_LEFT) ? sr : sl;
@@ -219,7 +219,7 @@ public final class ArtStyleRenderer {
                 drawTimelapseScene(ctx, lc, 0f, stY, cardW, sbY, hourFloat, oxFrac, oyFrac, hScale);
             } else if (styleId == ArtStyle.MUMBAI_3D_BLOCK) {
                 Mumbai3DBlockRenderer.drawScene(ctx, lc, 0f, stY, cardW, sbY, hourFloat, timeMillis,
-                        st, !removeSkyBg, oxFrac, oyFrac, hScale, animPhase);
+                        st, false, oxFrac, oyFrac, hScale, animPhase);
             } else {
                 drawCompleteStyleScene(ctx, lc, styleId, 0f, stY, cardW, sbY, hillTopY, horizonY,
                         unit * 0.92f, sunX, sunY, arc.sunElev, arc.sunAlpha, moonX, moonY, arc.moonAlpha,
@@ -227,7 +227,7 @@ public final class ArtStyleRenderer {
                         timeMillis, st, isDark, isDay, !removeSkyBg, animPhase);
             }
 
-            if (!removeSkyBg && edgeBlurPercent > 0) {
+            if (!removeSkyBg && edgeBlurPercent > 0 && styleId != ArtStyle.MUMBAI_3D_BLOCK) {
                 float fadeSpan = sceneH * (0.20f + 0.24f * blurT);
                 float fadeStart = (artSide == SIDE_TOP) ? (sbY - fadeSpan) : (stY + fadeSpan);
                 float fadeEnd = (artSide == SIDE_TOP) ? sbY : stY;

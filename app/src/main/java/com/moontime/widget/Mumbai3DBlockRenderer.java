@@ -5,8 +5,11 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RadialGradient;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
@@ -15,36 +18,23 @@ import java.util.HashMap;
 
 /**
  * Renders the animated "Mumbai 3D City Block" style (Gateway of India & Taj Mahal Palace)
- * using the 15 time-of-day separated transparent layers, 30 real-time lunar day moons,
- * and continuous live motion for boats, cars, water, trees, and people.
+ * using 1024x576 pixel-aligned separated layers (trees, land/buildings, water, boats, cars, people),
+ * full-day time-of-day color grading + night lights, real-time lunar-day moon & sun arc,
+ * and independent live animations for people, trees, cars, sea waves, and boats.
  */
 public final class Mumbai3DBlockRenderer {
     private static final HashMap<String, Bitmap> assetCache = new HashMap<>();
 
-    // Local hours mapped to the 15 separated keyframes (01_sunrise_start .. 15_moonset_predawn)
+    // Local hours mapped to Sun/Moon arc positions
     private static final float[] FRAME_HOURS = {
-            0.00f,  // 13_midnight
-            2.20f,  // 14_late_night
-            4.50f,  // 15_moonset_predawn
-            5.80f,  // 01_sunrise_start
-            6.50f,  // 02_sunrise_glow
-            7.40f,  // 03_early_morning
-            8.80f,  // 04_morning
-            10.50f, // 05_late_morning
-            12.50f, // 06_midday
-            15.00f, // 07_afternoon
-            16.90f, // 08_golden_hour
-            17.90f, // 09_sunset_peak
-            18.60f, // 10_sunset_dusk
-            19.50f, // 11_moonrise
-            21.20f, // 12_night_early
-            24.00f  // 13_midnight wrap
+            0.00f, 2.20f, 4.50f, 5.80f, 6.50f, 7.40f, 8.80f, 10.50f,
+            12.50f, 15.00f, 16.90f, 17.90f, 18.60f, 19.50f, 21.20f, 24.00f
     };
     private static final int[] FRAME_INDICES = {
             13, 14, 15, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
     };
 
-    // Exact normalized (cx, cy, width) for Sun (frames 1..15) and Moon (frames 1..15)
+    // Normalized (cx, cy, width) for Sun (frames 1..15) and Moon (frames 1..15)
     private static final float[][] SUN_POS = {
             {0.1340f, 0.3160f, 0.0867f}, {0.2066f, 0.2368f, 0.0867f}, {0.2879f, 0.1618f, 0.0867f},
             {0.3777f, 0.1007f, 0.0867f}, {0.4590f, 0.0750f, 0.0867f}, {0.5402f, 0.0750f, 0.0867f},
@@ -107,7 +97,6 @@ public final class Mumbai3DBlockRenderer {
 
         float dstW = r - l;
         float dstH = b - t;
-        // Fit 16:9 isometric block completely inside bounds at 100% (no edge cropping), scale up to 350%
         float srcRatio = 16f / 9f;
         float scale = Math.max(0.50f, Math.min(3.50f, hScale));
         float fitW = dstW * 0.96f;
@@ -123,62 +112,231 @@ public final class Mumbai3DBlockRenderer {
         float dy = t + (dstH - fitH) * 0.52f + oyFrac * dstH * 0.45f;
         RectF dst = new RectF(dx, dy, dx + fitW, dy + fitH);
 
+        // Time-of-day color grading filter for all city-block layers (sunrise -> noon -> sunset -> night)
+        Paint layerPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        layerPaint.setColorFilter(buildDaylightFilter(hNorm));
+
+        float motionPhase = (animPhase != 0f) ? animPhase : ((timeMillis / 550f) % 3600f);
+
         canvas.save();
-        if (hasSkyBg) {
-            canvas.clipRect(l, t, r, b);
-        }
 
-        // 1) Optional atmospheric sky background
-        if (hasSkyBg) {
-            SkyPainter.drawAtmosphereSky(
-                    canvas, ArtStyle.ANIME_HOME, l, t, r, b, st,
-                    st.skyTop, st.skyMid, st.skyHorizon,
-                    dx + fitW * 0.5f, dy + fitH * 0.25f, st.sunAmount, st.sunAmount,
-                    dx + fitW * 0.5f, dy + fitH * 0.20f, 1f - st.sunAmount,
-                    st.sunAmount > 0.5f, animPhase
-            );
-        }
-
-        // 2) Dynamic Sun & Real-Time Lunar-Day Moon behind the 3D buildings
+        // 1) Dynamic Sun & Real-Time Lunar-Day Moon behind the 3D buildings (no sky box)
         drawInterpolatedCelestial(ctx, canvas, dst, idxA, idxB, blend, timeMillis);
 
-        // 3) Land (Gateway of India + Taj Mahal Palace)
-        drawBlendedLayer(ctx, canvas, dst, "land", idxA, idxB, blend, 255, 0f, 0f);
+        // 2) Background Trees (behind Gateway of India) with gentle wind sway
+        drawWindTrees(ctx, canvas, dst, "layer_trees_bg.webp", layerPaint, motionPhase, 0f);
 
-        // 4) Animated Water (cross-fade base + movement frame + subtle shimmer)
-        float motionPhase = (animPhase != 0f) ? animPhase : ((timeMillis / 550f) % 3600f);
-        float waveMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.45f);
-        float waterShiftX = (float) Math.sin(motionPhase * 1.05f) * (fitW * 0.0032f);
-        drawAnimatedLayer(ctx, canvas, dst, "water", idxA, idxB, blend, waveMix, waterShiftX, 0f);
+        // 3) Land & Buildings (Gateway of India + Taj Mahal Palace + stone plaza + road)
+        drawFullLayer(ctx, canvas, dst, "layer_land.webp", layerPaint, 0f, 0f);
 
-        // 5) Animated Trees (gentle palm breeze sway)
-        float treeMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.25f + 1.0f);
-        float treeSwayX = (float) Math.sin(motionPhase * 1.6f) * (fitW * 0.0028f);
-        drawAnimatedLayer(ctx, canvas, dst, "trees", idxA, idxB, blend, treeMix, treeSwayX, 0f);
+        // 4) Sea / Water with gentle wave shift + animated wave crests
+        float waterShiftX = (float) Math.sin(motionPhase * 1.15f) * (fitW * 0.0028f);
+        float waterShiftY = (float) Math.cos(motionPhase * 0.90f) * (fitH * 0.0014f);
+        drawFullLayer(ctx, canvas, dst, "layer_water.webp", layerPaint, waterShiftX, waterShiftY);
+        drawHarbourWaves(canvas, dst, motionPhase, hNorm);
 
-        // 6) Animated Boats (harbour bobbing & gentle cruise)
-        float boatMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 0.95f + 2.0f);
-        float boatDriftX = (float) Math.sin(motionPhase * 0.72f) * (fitW * 0.0085f);
-        float boatBobY = (float) Math.cos(motionPhase * 2.1f) * (fitH * 0.0038f);
-        drawAnimatedLayer(ctx, canvas, dst, "boats", idxA, idxB, blend, boatMix, boatDriftX, boatBobY);
+        // 5) Boats moving independently (bobbing + gentle pitch + cruising)
+        drawAnimatedBoats(ctx, canvas, dst, layerPaint, motionPhase);
 
-        // 7) Animated Cars (gliding smoothly along the isometric Taj road axis)
-        float carSlide = (float) Math.sin(motionPhase * 0.85f);
-        float carDx = carSlide * (fitW * 0.0135f);
-        float carDy = -carSlide * (fitH * 0.0068f);
-        drawBlendedLayer(ctx, canvas, dst, "cars", idxA, idxB, blend, 255, carDx, carDy);
+        // 6) Cars moving smoothly along the Taj Palace road axis (two staggered lanes)
+        float carSlideA = (float) Math.sin(motionPhase * 0.85f);
+        float carDxA = carSlideA * (fitW * 0.015f);
+        float carDyA = -carSlideA * (fitH * 0.0072f);
+        drawZone(ctx, canvas, dst, "layer_cars.webp", layerPaint, 0f, 0.62f, carDxA, carDyA);
 
-        // 8) Animated People (strolling on plaza)
-        float pplMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.35f + 0.5f);
-        float pplDx = (float) Math.cos(motionPhase * 1.25f) * (fitW * 0.0035f);
-        drawAnimatedLayer(ctx, canvas, dst, "people", idxA, idxB, blend, pplMix, pplDx, 0f);
+        float carSlideB = (float) Math.sin(motionPhase * 0.85f + 2.2f);
+        float carDxB = carSlideB * (fitW * 0.013f);
+        float carDyB = -carSlideB * (fitH * 0.0062f);
+        drawZone(ctx, canvas, dst, "layer_cars.webp", layerPaint, 0.62f, 1.0f, carDxB, carDyB);
+
+        // 7) Foreground Trees (palm garden + right sidewalk) with coastal breeze sway
+        drawWindTrees(ctx, canvas, dst, "layer_trees_fg.webp", layerPaint, motionPhase, 0.7f);
+
+        // 8) People walking across 3 staggered plaza zones
+        drawWalkingPeople(ctx, canvas, dst, layerPaint, motionPhase);
 
         // 9) Night Lights Switch On (Taj Palace windows, Gateway arches, streetlamps & car headlights)
         float nightAlpha = resolveNightLightAlpha(hNorm);
         if (nightAlpha > 0.02f) {
-            drawNightLights(canvas, dst, nightAlpha, carDx, carDy, motionPhase);
+            drawNightLights(canvas, dst, nightAlpha, carDxA, carDyA, motionPhase);
         }
 
+        canvas.restore();
+    }
+
+    private static ColorMatrixColorFilter buildDaylightFilter(float h) {
+        // Keyframe RGB multipliers & brightness for full 24h cycle:
+        // Midnight (0.0), Sunrise (6.0), Morning (8.0), Noon (12.5), Sunset (17.8), Dusk (18.8), Night (20.2)
+        float r, g, b, add;
+        if (h < 5.0f) {
+            r = 0.44f; g = 0.48f; b = 0.68f; add = -12f;
+        } else if (h < 6.4f) {
+            float t = (h - 5.0f) / 1.4f;
+            r = lerp(0.44f, 1.08f, t); g = lerp(0.48f, 0.86f, t); b = lerp(0.68f, 0.72f, t); add = lerp(-12f, 4f, t);
+        } else if (h < 8.5f) {
+            float t = (h - 6.4f) / 2.1f;
+            r = lerp(1.08f, 1.02f, t); g = lerp(0.86f, 0.99f, t); b = lerp(0.72f, 0.96f, t); add = lerp(4f, 2f, t);
+        } else if (h < 16.0f) {
+            r = 1.0f; g = 1.0f; b = 1.0f; add = 0f;
+        } else if (h < 18.0f) {
+            float t = (h - 16.0f) / 2.0f;
+            r = lerp(1.0f, 1.12f, t); g = lerp(1.0f, 0.82f, t); b = lerp(1.0f, 0.66f, t); add = lerp(0f, 3f, t);
+        } else if (h < 19.6f) {
+            float t = (h - 18.0f) / 1.6f;
+            r = lerp(1.12f, 0.48f, t); g = lerp(0.82f, 0.50f, t); b = lerp(0.66f, 0.70f, t); add = lerp(3f, -10f, t);
+        } else {
+            r = 0.44f; g = 0.48f; b = 0.68f; add = -12f;
+        }
+        return new ColorMatrixColorFilter(new float[]{
+                r, 0, 0, 0, add,
+                0, g, 0, 0, add,
+                0, 0, b, 0, add,
+                0, 0, 0, 1, 0
+        });
+    }
+
+    private static void drawFullLayer(
+            Context ctx, Canvas canvas, RectF dst, String file, Paint p, float offX, float offY
+    ) {
+        Bitmap bmp = loadAsset(ctx, file);
+        if (bmp == null) return;
+        RectF shifted = new RectF(dst.left + offX, dst.top + offY, dst.right + offX, dst.bottom + offY);
+        canvas.drawBitmap(bmp, null, shifted, p);
+    }
+
+    private static void drawZone(
+            Context ctx, Canvas canvas, RectF dst, String file, Paint p,
+            float xFrac0, float xFrac1, float offX, float offY
+    ) {
+        Bitmap bmp = loadAsset(ctx, file);
+        if (bmp == null) return;
+        int bw = bmp.getWidth();
+        int bh = bmp.getHeight();
+        int sx0 = Math.round(bw * xFrac0);
+        int sx1 = Math.round(bw * xFrac1);
+        Rect src = new Rect(sx0, 0, sx1, bh);
+        RectF subDst = new RectF(
+                dst.left + dst.width() * xFrac0 + offX,
+                dst.top + offY,
+                dst.left + dst.width() * xFrac1 + offX,
+                dst.bottom + offY
+        );
+        canvas.drawBitmap(bmp, src, subDst, p);
+    }
+
+    private static void drawWindTrees(
+            Context ctx, Canvas canvas, RectF dst, String file, Paint p, float phase, float phaseOffset
+    ) {
+        Bitmap bmp = loadAsset(ctx, file);
+        if (bmp == null) return;
+        float shear = (float) Math.sin(phase * 1.65f + phaseOffset) * 0.022f;
+        float pivotX = dst.left + dst.width() * 0.62f;
+        float pivotY = dst.top + dst.height() * 0.56f;
+        canvas.save();
+        canvas.translate(pivotX, pivotY);
+        canvas.skew(shear, 0f);
+        canvas.translate(-pivotX, -pivotY);
+        canvas.drawBitmap(bmp, null, dst, p);
+        canvas.restore();
+    }
+
+    private static void drawAnimatedBoats(
+            Context ctx, Canvas canvas, RectF dst, Paint p, float phase
+    ) {
+        Bitmap bmp = loadAsset(ctx, "layer_boats.webp");
+        if (bmp == null) return;
+        int bw = bmp.getWidth();
+        int bh = bmp.getHeight();
+        // 4 independent boat zones: far-left ferry, mid-left ferry, center ferries, right ferry
+        float[][] zones = {
+                {0.00f, 0.25f, 0.17f, 0.55f, 0.0f},
+                {0.25f, 0.46f, 0.41f, 0.66f, 1.4f},
+                {0.46f, 0.58f, 0.53f, 0.68f, 2.7f},
+                {0.58f, 1.00f, 0.63f, 0.66f, 4.1f}
+        };
+        float w = dst.width();
+        float h = dst.height();
+        for (float[] z : zones) {
+            float pOff = z[4];
+            float dx = (float) Math.sin(phase * 0.72f + pOff) * (w * 0.0075f);
+            float dy = (float) Math.cos(phase * 2.05f + pOff) * (h * 0.0042f);
+            float roll = (float) Math.sin(phase * 1.80f + pOff) * 1.25f;
+            float cx = dst.left + z[2] * w + dx;
+            float cy = dst.top + z[3] * h + dy;
+
+            Rect src = new Rect(Math.round(bw * z[0]), 0, Math.round(bw * z[1]), bh);
+            RectF subDst = new RectF(
+                    dst.left + z[0] * w + dx,
+                    dst.top + dy,
+                    dst.left + z[1] * w + dx,
+                    dst.bottom + dy
+            );
+            canvas.save();
+            canvas.rotate(roll, cx, cy);
+            canvas.drawBitmap(bmp, src, subDst, p);
+            canvas.restore();
+        }
+    }
+
+    private static void drawWalkingPeople(
+            Context ctx, Canvas canvas, RectF dst, Paint p, float phase
+    ) {
+        Bitmap bmp = loadAsset(ctx, "layer_people.webp");
+        if (bmp == null) return;
+        int bw = bmp.getWidth();
+        int bh = bmp.getHeight();
+        // 3 plaza pedestrian zones walking with staggered stride & subtle step bob
+        float[][] zones = {
+                {0.00f, 0.36f, 0.0f},
+                {0.36f, 0.60f, 1.8f},
+                {0.60f, 1.00f, 3.3f}
+        };
+        float w = dst.width();
+        float h = dst.height();
+        for (float[] z : zones) {
+            float pOff = z[2];
+            float dx = (float) Math.sin(phase * 1.35f + pOff) * (w * 0.0042f);
+            float dy = Math.abs((float) Math.sin(phase * 3.8f + pOff)) * (-h * 0.0018f);
+            Rect src = new Rect(Math.round(bw * z[0]), 0, Math.round(bw * z[1]), bh);
+            RectF subDst = new RectF(
+                    dst.left + z[0] * w + dx,
+                    dst.top + dy,
+                    dst.left + z[1] * w + dx,
+                    dst.bottom + dy
+            );
+            canvas.drawBitmap(bmp, src, subDst, p);
+        }
+    }
+
+    private static void drawHarbourWaves(
+            Canvas canvas, RectF dst, float phase, float hour
+    ) {
+        float w = dst.width();
+        float h = dst.height();
+        Path basin = new Path();
+        basin.moveTo(dst.left + 0.34f * w, dst.top + 0.69f * h);
+        basin.lineTo(dst.left + 0.49f * w, dst.top + 0.62f * h);
+        basin.lineTo(dst.left + 0.73f * w, dst.top + 0.72f * h);
+        basin.lineTo(dst.left + 0.60f * w, dst.top + 0.90f * h);
+        basin.lineTo(dst.left + 0.32f * w, dst.top + 0.78f * h);
+        basin.close();
+
+        Paint waveP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        waveP.setStyle(Paint.Style.STROKE);
+        waveP.setStrokeCap(Paint.Cap.ROUND);
+        waveP.setStrokeWidth(Math.max(1.2f, w * 0.0022f));
+        int waveAlpha = (hour >= 19.0f || hour < 5.5f) ? 45 : 85;
+        waveP.setColor((waveAlpha << 24) | 0xE8F8FF);
+
+        canvas.save();
+        canvas.clipPath(basin);
+        for (int i = 0; i < 6; i++) {
+            float prog = ((phase * 0.16f + i * 0.17f) % 1.0f);
+            float wy = dst.top + (0.64f + prog * 0.22f) * h;
+            float wx = dst.left + (0.37f + (i % 3) * 0.08f + (float) Math.sin(phase + i) * 0.012f) * w;
+            float wl = (0.045f + (i % 2) * 0.025f) * w;
+            canvas.drawLine(wx, wy, wx + wl, wy + wl * 0.24f, waveP);
+        }
         canvas.restore();
     }
 
@@ -228,7 +386,7 @@ public final class Mumbai3DBlockRenderer {
 
         // Moving car headlights along Taj road
         float[][] carBeams = {
-                {0.47f, 0.39f}, {0.53f, 0.37f}, {0.60f, 0.35f}
+                {0.47f, 0.41f}, {0.53f, 0.43f}, {0.58f, 0.45f}
         };
         int headA = Math.round(190f * alpha);
         float hr = 0.018f * w;
@@ -270,7 +428,7 @@ public final class Mumbai3DBlockRenderer {
             }
         }
 
-        // Moon interpolation using REAL-TIME lunar day (1..30) from today's date!
+        // Moon interpolation using REAL-TIME lunar day (1..30) from today's date
         float[] ma = MOON_POS[idxA - 1];
         float[] mb = MOON_POS[idxB - 1];
         if (ma[0] >= 0f || mb[0] >= 0f) {
@@ -296,41 +454,6 @@ public final class Mumbai3DBlockRenderer {
                     canvas.drawBitmap(lunarBmp, null, new RectF(cx - r, cy - r, cx + r, cy + r), mp);
                 }
             }
-        }
-    }
-
-    private static void drawBlendedLayer(
-            Context ctx, Canvas canvas, RectF dst, String layer,
-            int idxA, int idxB, float blend, int masterAlpha, float offX, float offY
-    ) {
-        Bitmap a = loadAsset(ctx, layer + "_" + twoDigit(idxA) + ".webp");
-        Bitmap b = loadAsset(ctx, layer + "_" + twoDigit(idxB) + ".webp");
-        if (a == null) return;
-        RectF shifted = new RectF(dst.left + offX, dst.top + offY, dst.right + offX, dst.bottom + offY);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        p.setAlpha(masterAlpha);
-        canvas.drawBitmap(a, null, shifted, p);
-        if (b != null && idxB != idxA && blend > 0.02f) {
-            p.setAlpha(Math.round(masterAlpha * blend));
-            canvas.drawBitmap(b, null, shifted, p);
-        }
-    }
-
-    private static void drawAnimatedLayer(
-            Context ctx, Canvas canvas, RectF dst, String layer,
-            int idxA, int idxB, float timeBlend, float motionMix, float offX, float offY
-    ) {
-        int activeIdx = (timeBlend >= 0.5f) ? idxB : idxA;
-        Bitmap base = loadAsset(ctx, layer + "_" + twoDigit(activeIdx) + ".webp");
-        Bitmap mov = loadAsset(ctx, layer + "_b_" + twoDigit(activeIdx) + ".webp");
-        if (base == null) return;
-        RectF shifted = new RectF(dst.left + offX, dst.top + offY, dst.right + offX, dst.bottom + offY);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        p.setAlpha(Math.round((1f - motionMix * 0.65f) * 255f));
-        canvas.drawBitmap(base, null, shifted, p);
-        if (mov != null) {
-            p.setAlpha(Math.round(motionMix * 255f));
-            canvas.drawBitmap(mov, null, shifted, p);
         }
     }
 
