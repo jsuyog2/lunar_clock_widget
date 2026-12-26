@@ -58,21 +58,27 @@ public final class Mumbai3DBlockRenderer {
     ) {
         float hNorm = ((hourFloat % 24f) + 24f) % 24f;
 
-        // Map 24-hour clock to the 60-frame full-day video timeline:
-        // video_00..23 = Daytime (06:30..16:30)
-        // video_24..43 = Sunset / Golden Hour (16:30..19:00)
-        // video_44..59 = Night / Midnight (19:00..06:30)
+        // Map 24-hour clock to the 60-frame full-day video (green.mp4):
+        // 05:00..08:00 Sunrise      -> video_00..07
+        // 08:00..13:00 Morning/Noon -> video_08..17
+        // 13:00..16:30 Afternoon    -> video_18..25
+        // 16:30..19:00 Evening/Sun  -> video_26..35
+        // 19:00..22:30 Night        -> video_36..47
+        // 22:30..05:00 Midnight     -> video_48..59
         int segStart;
         int segEnd;
-        if (hNorm >= 6.5f && hNorm < 16.5f) {
-            segStart = 0;
-            segEnd = 23;
+        if (hNorm >= 5.0f && hNorm < 8.0f) {
+            segStart = 0;  segEnd = 7;
+        } else if (hNorm >= 8.0f && hNorm < 13.0f) {
+            segStart = 8;  segEnd = 17;
+        } else if (hNorm >= 13.0f && hNorm < 16.5f) {
+            segStart = 18; segEnd = 25;
         } else if (hNorm >= 16.5f && hNorm < 19.0f) {
-            segStart = 24;
-            segEnd = 43;
+            segStart = 26; segEnd = 35;
+        } else if (hNorm >= 19.0f && hNorm < 22.5f) {
+            segStart = 36; segEnd = 47;
         } else {
-            segStart = 44;
-            segEnd = 59;
+            segStart = 48; segEnd = 59;
         }
 
         int frameIdx;

@@ -10,8 +10,8 @@ android {
         applicationId "com.moontime.widget"
         minSdk 26
         targetSdk 35
-        versionCode 24
-        versionName "12.8"
+        versionCode 25
+        versionName "12.9"
     }
 
     buildTypes {
