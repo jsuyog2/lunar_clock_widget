@@ -9,6 +9,9 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -23,11 +26,45 @@ import android.widget.RemoteViews;
 public class MoonTimeWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_REFRESH = "com.moontime.widget.ACTION_REFRESH";
     private static final int ARTWORK_SIZE_PX = 400;
+    private static final Handler liveHandler = new Handler(Looper.getMainLooper());
+    private static Context liveAppCtx;
+    private static final Runnable liveTicker = new Runnable() {
+        @Override
+        public void run() {
+            Context ctx = liveAppCtx;
+            if (ctx == null) return;
+            if (!WidgetPrefs.isArtworkEnabled(ctx)
+                    || WidgetPrefs.getArtworkStyle(ctx) != ArtStyle.MUMBAI_3D_BLOCK) {
+                return;
+            }
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, MoonTimeWidgetProvider.class));
+            if (ids == null || ids.length == 0) return;
+
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            if (pm != null && pm.isInteractive()) {
+                for (int id : ids) {
+                    updateWidget(ctx, mgr, id);
+                }
+            }
+            liveHandler.postDelayed(this, 850L);
+        }
+    };
+
+    private static void ensureLiveTicker(Context context) {
+        liveAppCtx = context.getApplicationContext();
+        liveHandler.removeCallbacks(liveTicker);
+        if (WidgetPrefs.isArtworkEnabled(liveAppCtx)
+                && WidgetPrefs.getArtworkStyle(liveAppCtx) == ArtStyle.MUMBAI_3D_BLOCK) {
+            liveHandler.postDelayed(liveTicker, 850L);
+        }
+    }
 
     @Override
     public void onEnabled(Context context) {
         super.onEnabled(context);
         WidgetPrefs.scheduleNextMinuteTick(context);
+        ensureLiveTicker(context);
     }
 
     @Override
@@ -36,6 +73,7 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
             updateWidget(context, appWidgetManager, appWidgetId);
         }
         WidgetPrefs.scheduleNextMinuteTick(context);
+        ensureLiveTicker(context);
     }
 
     @Override
@@ -60,6 +98,7 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
                 || ACTION_REFRESH.equals(action)) {
             WidgetPrefs.refreshAllWidgets(context);
             WidgetPrefs.scheduleNextMinuteTick(context);
+            ensureLiveTicker(context);
         }
     }
 
@@ -70,6 +109,7 @@ public class MoonTimeWidgetProvider extends AppWidgetProvider {
         for (int id : ids) {
             updateWidget(context, manager, id);
         }
+        ensureLiveTicker(context);
     }
 
     private static int[] resolveWidgetSizeDp(Context context, AppWidgetManager manager, int appWidgetId) {

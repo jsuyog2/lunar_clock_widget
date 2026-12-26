@@ -233,11 +233,11 @@ public final class WidgetPrefs {
     }
 
     public static int getImgScale(Context context) {
-        return clamp(prefs(context).getInt(KEY_IMG_SCALE, 100), 65, 130);
+        return clamp(prefs(context).getInt(KEY_IMG_SCALE, 100), 50, 350);
     }
 
     public static void setImgScale(Context context, int percent) {
-        prefs(context).edit().putInt(KEY_IMG_SCALE, clamp(percent, 65, 130)).apply();
+        prefs(context).edit().putInt(KEY_IMG_SCALE, clamp(percent, 50, 350)).apply();
     }
 
     public static int getCityId(Context context) {

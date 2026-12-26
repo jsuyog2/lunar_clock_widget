@@ -236,7 +236,7 @@ public final class ArtworkSceneRenderer {
         float blurT = Math.max(0.08f, Math.min(1f, edgeBlurPercent / 100f));
         float oxFrac = imgOffsetXPct / 100f;
         float oyFrac = imgOffsetYPct / 100f;
-        float hScale = Math.max(0.65f, Math.min(1.30f, imgScalePct / 100f));
+        float hScale = Math.max(0.50f, Math.min(3.50f, imgScalePct / 100f));
         int styleRef = isOilPaint ? ArtStyle.OIL_PAINT_HOME : ArtStyle.ANIME_HOME;
 
         Bitmap sceneLayer = Bitmap.createBitmap(cardW, cardH, Bitmap.Config.ARGB_8888);
@@ -384,7 +384,7 @@ public final class ArtworkSceneRenderer {
         boolean isDay = st.sunAmount > 0.5f;
         float ox = (imgOffsetXPct / 100f) * s;
         float oy = (imgOffsetYPct / 100f) * s;
-        float hScale = Math.max(0.65f, Math.min(1.30f, imgScalePct / 100f));
+        float hScale = Math.max(0.50f, Math.min(3.50f, imgScalePct / 100f));
         int styleRef = isOilPaint ? ArtStyle.OIL_PAINT_HOME : ArtStyle.ANIME_HOME;
 
         float cx = s * 0.50f;

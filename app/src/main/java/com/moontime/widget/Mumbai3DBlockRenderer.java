@@ -107,18 +107,20 @@ public final class Mumbai3DBlockRenderer {
 
         float dstW = r - l;
         float dstH = b - t;
-        // Fit 16:9 isometric block cleanly inside destination bounds with user offset & scale
+        // Fit 16:9 isometric block completely inside bounds at 100% (no edge cropping), scale up to 350%
         float srcRatio = 16f / 9f;
-        float fitW, fitH;
-        if (dstW / dstH > srcRatio) {
-            fitH = dstH * Math.max(0.75f, hScale);
+        float scale = Math.max(0.50f, Math.min(3.50f, hScale));
+        float fitW = dstW * 0.96f;
+        float fitH = fitW / srcRatio;
+        if (fitH > dstH * 0.96f) {
+            fitH = dstH * 0.96f;
             fitW = fitH * srcRatio;
-        } else {
-            fitW = dstW * Math.max(0.75f, hScale) * 1.12f;
-            fitH = fitW / srcRatio;
         }
+        fitW *= scale;
+        fitH *= scale;
+
         float dx = l + (dstW - fitW) * 0.5f + oxFrac * dstW * 0.45f;
-        float dy = t + (dstH - fitH) * 0.55f + oyFrac * dstH * 0.45f;
+        float dy = t + (dstH - fitH) * 0.52f + oyFrac * dstH * 0.45f;
         RectF dst = new RectF(dx, dy, dx + fitW, dy + fitH);
 
         canvas.save();
@@ -142,34 +144,98 @@ public final class Mumbai3DBlockRenderer {
         drawBlendedLayer(ctx, canvas, dst, "land", idxA, idxB, blend, 255, 0f, 0f);
 
         // 4) Animated Water (cross-fade base + movement frame + subtle shimmer)
-        float motionPhase = (animPhase != 0f) ? animPhase : ((timeMillis / 1000f) % 60f);
-        float waveMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.35f);
-        float waterShiftX = (float) Math.sin(motionPhase * 0.9f) * (fitW * 0.0025f);
+        float motionPhase = (animPhase != 0f) ? animPhase : ((timeMillis / 550f) % 3600f);
+        float waveMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.45f);
+        float waterShiftX = (float) Math.sin(motionPhase * 1.05f) * (fitW * 0.0032f);
         drawAnimatedLayer(ctx, canvas, dst, "water", idxA, idxB, blend, waveMix, waterShiftX, 0f);
 
         // 5) Animated Trees (gentle palm breeze sway)
-        float treeMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.1f + 1.0f);
-        float treeSwayX = (float) Math.sin(motionPhase * 1.4f) * (fitW * 0.0020f);
+        float treeMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.25f + 1.0f);
+        float treeSwayX = (float) Math.sin(motionPhase * 1.6f) * (fitW * 0.0028f);
         drawAnimatedLayer(ctx, canvas, dst, "trees", idxA, idxB, blend, treeMix, treeSwayX, 0f);
 
         // 6) Animated Boats (harbour bobbing & gentle cruise)
-        float boatMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 0.85f + 2.0f);
-        float boatDriftX = (float) Math.sin(motionPhase * 0.65f) * (fitW * 0.0055f);
-        float boatBobY = (float) Math.cos(motionPhase * 1.8f) * (fitH * 0.0028f);
+        float boatMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 0.95f + 2.0f);
+        float boatDriftX = (float) Math.sin(motionPhase * 0.72f) * (fitW * 0.0085f);
+        float boatBobY = (float) Math.cos(motionPhase * 2.1f) * (fitH * 0.0038f);
         drawAnimatedLayer(ctx, canvas, dst, "boats", idxA, idxB, blend, boatMix, boatDriftX, boatBobY);
 
         // 7) Animated Cars (gliding smoothly along the isometric Taj road axis)
-        float carSlide = (float) Math.sin(motionPhase * 0.75f);
-        float carDx = carSlide * (fitW * 0.0090f);
-        float carDy = -carSlide * (fitH * 0.0045f);
+        float carSlide = (float) Math.sin(motionPhase * 0.85f);
+        float carDx = carSlide * (fitW * 0.0135f);
+        float carDy = -carSlide * (fitH * 0.0068f);
         drawBlendedLayer(ctx, canvas, dst, "cars", idxA, idxB, blend, 255, carDx, carDy);
 
         // 8) Animated People (strolling on plaza)
-        float pplMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.25f + 0.5f);
-        float pplDx = (float) Math.cos(motionPhase * 1.1f) * (fitW * 0.0022f);
+        float pplMix = 0.5f + 0.5f * (float) Math.sin(motionPhase * 1.35f + 0.5f);
+        float pplDx = (float) Math.cos(motionPhase * 1.25f) * (fitW * 0.0035f);
         drawAnimatedLayer(ctx, canvas, dst, "people", idxA, idxB, blend, pplMix, pplDx, 0f);
 
+        // 9) Night Lights Switch On (Taj Palace windows, Gateway arches, streetlamps & car headlights)
+        float nightAlpha = resolveNightLightAlpha(hNorm);
+        if (nightAlpha > 0.02f) {
+            drawNightLights(canvas, dst, nightAlpha, carDx, carDy, motionPhase);
+        }
+
         canvas.restore();
+    }
+
+    private static float resolveNightLightAlpha(float hour) {
+        if (hour >= 19.0f || hour < 5.2f) return 1.0f;
+        if (hour >= 17.6f) return (hour - 17.6f) / 1.4f;
+        if (hour >= 5.2f && hour < 6.2f) return 1.0f - (hour - 5.2f);
+        return 0f;
+    }
+
+    private static void drawNightLights(
+            Canvas canvas, RectF dst, float alpha, float carDx, float carDy, float motionPhase
+    ) {
+        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float w = dst.width();
+        float h = dst.height();
+        float flicker = 0.92f + 0.08f * (float) Math.sin(motionPhase * 2.7f);
+        int baseA = Math.round(145f * alpha * flicker);
+
+        // Taj Mahal Palace illuminated windows & dome lights
+        float[][] tajLights = {
+                {0.52f, 0.28f, 0.045f}, {0.58f, 0.30f, 0.045f}, {0.63f, 0.19f, 0.040f},
+                {0.68f, 0.31f, 0.050f}, {0.74f, 0.32f, 0.045f}, {0.79f, 0.33f, 0.040f}
+        };
+        for (float[] pt : tajLights) {
+            float lx = dst.left + pt[0] * w;
+            float ly = dst.top + pt[1] * h;
+            float lr = pt[2] * w;
+            glow.setShader(new RadialGradient(lx, ly, lr, (baseA << 24) | 0xFFCC66, 0x00000000, Shader.TileMode.CLAMP));
+            canvas.drawCircle(lx, ly, lr, glow);
+        }
+
+        // Gateway of India warm arch & plaza streetlamps
+        float[][] plazaLamps = {
+                {0.34f, 0.44f, 0.032f}, {0.41f, 0.47f, 0.028f},
+                {0.48f, 0.49f, 0.024f}, {0.56f, 0.51f, 0.024f},
+                {0.67f, 0.54f, 0.024f}, {0.78f, 0.56f, 0.024f}
+        };
+        int lampA = Math.round(165f * alpha);
+        for (float[] pt : plazaLamps) {
+            float lx = dst.left + pt[0] * w;
+            float ly = dst.top + pt[1] * h;
+            float lr = pt[2] * w;
+            glow.setShader(new RadialGradient(lx, ly, lr, (lampA << 24) | 0xFFE28A, 0x00000000, Shader.TileMode.CLAMP));
+            canvas.drawCircle(lx, ly, lr, glow);
+        }
+
+        // Moving car headlights along Taj road
+        float[][] carBeams = {
+                {0.47f, 0.39f}, {0.53f, 0.37f}, {0.60f, 0.35f}
+        };
+        int headA = Math.round(190f * alpha);
+        float hr = 0.018f * w;
+        for (float[] pt : carBeams) {
+            float cx = dst.left + pt[0] * w + carDx;
+            float cy = dst.top + pt[1] * h + carDy;
+            glow.setShader(new RadialGradient(cx, cy, hr, (headA << 24) | 0xFFF5C0, 0x00000000, Shader.TileMode.CLAMP));
+            canvas.drawCircle(cx, cy, hr, glow);
+        }
     }
 
     private static void drawInterpolatedCelestial(

@@ -95,30 +95,32 @@ public class MainActivity extends Activity {
     private TextView tabCompact;
     private TextView tabOneLine;
     private TextView btnAddDropdown;
-    private TextView valueTapAction;
-    private View moonHouseSettingsGroup;
+
+    private int activeSettingsTab = 0; // 0=Style, 1=Layout, 2=Look, 3=Tap
+    private TextView stabStyle;
+    private TextView stabLayout;
+    private TextView stabLook;
+    private TextView stabTap;
+    private View panelTabStyle;
+    private View panelTabLayout;
+    private View panelTabLook;
+    private View panelTabTap;
+
     private View citySkySettingsGroup;
-    private View rowCitySelect;
-    private TextView valueCitySelect;
+    private LinearLayout cityPillsRow;
     private TextView tempUnitC;
     private TextView tempUnitF;
-    private View rowWeatherSelect;
-    private TextView valueWeatherSelect;
+    private LinearLayout weatherPillsRow;
     private TextView btnRefreshWeather;
     private TextView weatherStatusNote;
+
     private TextView themeDevice;
     private TextView themeDark;
     private TextView themeLight;
 
-    private View rowOpacityToggle;
-    private View panelOpacity;
-    private ImageView chevronOpacity;
     private TextView opacityValue;
     private SeekBar seekOpacity;
 
-    private View rowFontSizeToggle;
-    private View panelFontSize;
-    private ImageView chevronFontSize;
     private TextView fontSizeValue;
     private SeekBar seekFontSize;
 
@@ -126,8 +128,11 @@ public class MainActivity extends Activity {
     private View dotTextColor;
     private TextView valueTextColor;
 
-    private View rowLayoutPos;
-    private TextView valueLayoutPos;
+    private TextView posAuto;
+    private TextView posLeft;
+    private TextView posRight;
+    private TextView posTop;
+    private TextView posBottom;
 
     private Switch switchArtwork;
     private View rowBrowseStyles;
@@ -135,10 +140,6 @@ public class MainActivity extends Activity {
     private TextView valueSelectedStyle;
 
     private View imgAdjustCard;
-    private View rowImgAdjustToggle;
-    private View panelImgAdjust;
-    private ImageView chevronImgAdjust;
-    private TextView valueImgAdjust;
     private TextView btnResetImgPos;
     private TextView imgYValue;
     private SeekBar seekImgY;
@@ -146,6 +147,12 @@ public class MainActivity extends Activity {
     private SeekBar seekImgX;
     private TextView imgScaleValue;
     private SeekBar seekImgScale;
+
+    private TextView valueTapAction;
+    private TextView tapAlarm;
+    private TextView tapCustom;
+    private TextView tapSettings;
+    private TextView tapNone;
 
     private TextView btnExactAlarm;
     private final HashMap<Integer, Bitmap> styleThumbCache = new HashMap<>();
@@ -270,30 +277,31 @@ public class MainActivity extends Activity {
         tabCompact = findViewById(R.id.tab_compact);
         tabOneLine = findViewById(R.id.tab_oneline);
         btnAddDropdown = findViewById(R.id.btn_add_dropdown);
-        valueTapAction = findViewById(R.id.value_tap_action);
-        moonHouseSettingsGroup = findViewById(R.id.moon_house_settings_group);
+
+        stabStyle = findViewById(R.id.stab_style);
+        stabLayout = findViewById(R.id.stab_layout);
+        stabLook = findViewById(R.id.stab_look);
+        stabTap = findViewById(R.id.stab_tap);
+        panelTabStyle = findViewById(R.id.panel_tab_style);
+        panelTabLayout = findViewById(R.id.panel_tab_layout);
+        panelTabLook = findViewById(R.id.panel_tab_look);
+        panelTabTap = findViewById(R.id.panel_tab_tap);
+
         citySkySettingsGroup = findViewById(R.id.city_sky_settings_group);
-        rowCitySelect = findViewById(R.id.row_city_select);
-        valueCitySelect = findViewById(R.id.value_city_select);
+        cityPillsRow = findViewById(R.id.city_pills_row);
         tempUnitC = findViewById(R.id.temp_unit_c);
         tempUnitF = findViewById(R.id.temp_unit_f);
-        rowWeatherSelect = findViewById(R.id.row_weather_select);
-        valueWeatherSelect = findViewById(R.id.value_weather_select);
+        weatherPillsRow = findViewById(R.id.weather_pills_row);
         btnRefreshWeather = findViewById(R.id.btn_refresh_weather);
         weatherStatusNote = findViewById(R.id.weather_status_note);
+
         themeDevice = findViewById(R.id.theme_device);
         themeDark = findViewById(R.id.theme_dark);
         themeLight = findViewById(R.id.theme_light);
 
-        rowOpacityToggle = findViewById(R.id.row_opacity_toggle);
-        panelOpacity = findViewById(R.id.panel_opacity);
-        chevronOpacity = findViewById(R.id.chevron_opacity);
         opacityValue = findViewById(R.id.opacity_value);
         seekOpacity = findViewById(R.id.seek_opacity);
 
-        rowFontSizeToggle = findViewById(R.id.row_font_size_toggle);
-        panelFontSize = findViewById(R.id.panel_font_size);
-        chevronFontSize = findViewById(R.id.chevron_font_size);
         fontSizeValue = findViewById(R.id.font_size_value);
         seekFontSize = findViewById(R.id.seek_font_size);
 
@@ -301,8 +309,11 @@ public class MainActivity extends Activity {
         dotTextColor = findViewById(R.id.dot_text_color);
         valueTextColor = findViewById(R.id.value_text_color);
 
-        rowLayoutPos = findViewById(R.id.row_layout_pos);
-        valueLayoutPos = findViewById(R.id.value_layout_pos);
+        posAuto = findViewById(R.id.pos_auto);
+        posLeft = findViewById(R.id.pos_left);
+        posRight = findViewById(R.id.pos_right);
+        posTop = findViewById(R.id.pos_top);
+        posBottom = findViewById(R.id.pos_bottom);
 
         switchArtwork = findViewById(R.id.switch_artwork);
         rowBrowseStyles = findViewById(R.id.row_browse_styles);
@@ -310,10 +321,6 @@ public class MainActivity extends Activity {
         valueSelectedStyle = findViewById(R.id.value_selected_style);
 
         imgAdjustCard = findViewById(R.id.img_adjust_card);
-        rowImgAdjustToggle = findViewById(R.id.row_img_adjust_toggle);
-        panelImgAdjust = findViewById(R.id.panel_img_adjust);
-        chevronImgAdjust = findViewById(R.id.chevron_img_adjust);
-        valueImgAdjust = findViewById(R.id.value_img_adjust);
         btnResetImgPos = findViewById(R.id.btn_reset_img_pos);
         imgYValue = findViewById(R.id.img_y_value);
         seekImgY = findViewById(R.id.seek_img_y);
@@ -321,6 +328,12 @@ public class MainActivity extends Activity {
         seekImgX = findViewById(R.id.seek_img_x);
         imgScaleValue = findViewById(R.id.img_scale_value);
         seekImgScale = findViewById(R.id.seek_img_scale);
+
+        valueTapAction = findViewById(R.id.value_tap_action);
+        tapAlarm = findViewById(R.id.tap_alarm);
+        tapCustom = findViewById(R.id.tap_custom);
+        tapSettings = findViewById(R.id.tap_settings);
+        tapNone = findViewById(R.id.tap_none);
 
         btnExactAlarm = findViewById(R.id.btn_exact_alarm);
 
@@ -339,19 +352,19 @@ public class MainActivity extends Activity {
         int[] uiIds = {
                 R.id.settings_heading, R.id.tab_standard, R.id.tab_compact, R.id.tab_oneline,
                 R.id.btn_add_dropdown, R.id.preview_cycle_badge,
+                R.id.stab_style, R.id.stab_layout, R.id.stab_look, R.id.stab_tap,
                 R.id.label_tap_action, R.id.value_tap_action,
-                R.id.label_city_select, R.id.value_city_select,
-                R.id.temp_unit_c, R.id.temp_unit_f,
-                R.id.label_weather_select, R.id.value_weather_select, R.id.btn_refresh_weather,
-                R.id.weather_status_note,
+                R.id.tap_alarm, R.id.tap_custom, R.id.tap_settings, R.id.tap_none,
+                R.id.label_city_select, R.id.temp_unit_c, R.id.temp_unit_f,
+                R.id.label_weather_select, R.id.btn_refresh_weather, R.id.weather_status_note,
                 R.id.theme_device, R.id.theme_dark, R.id.theme_light,
                 R.id.label_opacity, R.id.opacity_value,
                 R.id.label_font_size, R.id.font_size_value,
                 R.id.label_text_color, R.id.value_text_color,
-                R.id.label_layout_pos, R.id.value_layout_pos,
+                R.id.label_layout_pos, R.id.pos_auto, R.id.pos_left, R.id.pos_right, R.id.pos_top, R.id.pos_bottom,
                 R.id.label_show_artwork,
-                R.id.label_all_styles, R.id.value_selected_style,
-                R.id.label_img_adjust, R.id.value_img_adjust, R.id.label_img_hint, R.id.btn_reset_img_pos,
+                R.id.label_all_styles, R.id.value_selected_style, R.id.btn_browse_styles_label,
+                R.id.label_img_hint, R.id.btn_reset_img_pos,
                 R.id.label_img_y, R.id.img_y_value,
                 R.id.label_img_x, R.id.img_x_value,
                 R.id.label_img_scale, R.id.img_scale_value,
@@ -366,10 +379,32 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void toggleAccordion(View panel, ImageView chevron) {
-        boolean open = (panel.getVisibility() != View.VISIBLE);
-        panel.setVisibility(open ? View.VISIBLE : View.GONE);
-        chevron.animate().rotation(open ? 180f : 0f).setDuration(180L).start();
+    private void selectSettingsTab(int tab) {
+        activeSettingsTab = tab;
+        setPillState(stabStyle, tab == 0);
+        setPillState(stabLayout, tab == 1);
+        setPillState(stabLook, tab == 2);
+        setPillState(stabTap, tab == 3);
+        panelTabStyle.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
+        panelTabLayout.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
+        panelTabLook.setVisibility(tab == 2 ? View.VISIBLE : View.GONE);
+        panelTabTap.setVisibility(tab == 3 ? View.VISIBLE : View.GONE);
+    }
+
+    private TextView makeInlinePill(String label) {
+        TextView tv = new TextView(this);
+        tv.setText(label);
+        tv.setTextSize(11.5f);
+        tv.setTypeface(ClockBitmapRenderer.getTypeface(this));
+        tv.setSingleLine(true);
+        int hp = Math.round(dp(11));
+        int vp = Math.round(dp(6));
+        tv.setPadding(hp, vp, hp, vp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(Math.round(dp(6)));
+        tv.setLayoutParams(lp);
+        return tv;
     }
 
     private void bindControls() {
@@ -377,7 +412,39 @@ public class MainActivity extends Activity {
         tabCompact.setOnClickListener(v -> { activeTab = TAB_COMPACT; updatePreview(); });
         tabOneLine.setOnClickListener(v -> { activeTab = TAB_ONELINE; updatePreview(); });
 
-        rowCitySelect.setOnClickListener(v -> showCityDropdown());
+        stabStyle.setOnClickListener(v -> selectSettingsTab(0));
+        stabLayout.setOnClickListener(v -> selectSettingsTab(1));
+        stabLook.setOnClickListener(v -> selectSettingsTab(2));
+        stabTap.setOnClickListener(v -> selectSettingsTab(3));
+        selectSettingsTab(0);
+
+        // Populate City Skyline horizontal pills (no dropdown)
+        for (CityPreset c : CityPreset.ALL) {
+            TextView pill = makeInlinePill(c.name);
+            pill.setTag(c.id);
+            pill.setOnClickListener(v -> {
+                WidgetPrefs.setCityId(this, c.id);
+                syncControlsFromPrefs();
+                updateArtworkAndPreviewClock();
+                WidgetPrefs.refreshAllWidgets(this);
+                refreshCityWeather(false);
+            });
+            cityPillsRow.addView(pill);
+        }
+
+        // Populate Weather horizontal pills (no dropdown)
+        for (String opt : WeatherService.OVERRIDE_OPTIONS) {
+            TextView pill = makeInlinePill("Auto".equals(opt) ? "Auto (Live)" : opt);
+            pill.setTag(opt);
+            pill.setOnClickListener(v -> {
+                WidgetPrefs.setWeatherOverride(this, opt);
+                syncControlsFromPrefs();
+                updateArtworkAndPreviewClock();
+                WidgetPrefs.refreshAllWidgets(this);
+            });
+            weatherPillsRow.addView(pill);
+        }
+
         tempUnitC.setOnClickListener(v -> {
             WidgetPrefs.setTempFahrenheit(this, false);
             syncControlsFromPrefs();
@@ -390,7 +457,6 @@ public class MainActivity extends Activity {
             updateArtworkAndPreviewClock();
             WidgetPrefs.refreshAllWidgets(this);
         });
-        rowWeatherSelect.setOnClickListener(v -> showWeatherDropdown());
         btnRefreshWeather.setOnClickListener(v -> refreshCityWeather(true));
 
         // Top-right "+ Add ▾" dropdown menu
@@ -414,7 +480,30 @@ public class MainActivity extends Activity {
         partNight.setOnClickListener(v -> selectDayPart(4));
         partMidnight.setOnClickListener(v -> selectDayPart(5));
 
-        findViewById(R.id.row_tap_action).setOnClickListener(v -> showTapActionMenu());
+        // Direct Tap Action pills (no dropdown)
+        tapAlarm.setOnClickListener(v -> {
+            WidgetPrefs.setTapAction(this, WidgetPrefs.TAP_ALARM, "", "Alarm / Clock");
+            syncControlsFromPrefs();
+            WidgetPrefs.refreshAllWidgets(this);
+        });
+        tapCustom.setOnClickListener(v -> showInstalledAppPicker());
+        tapSettings.setOnClickListener(v -> {
+            WidgetPrefs.setTapAction(this, WidgetPrefs.TAP_SETTINGS, "", "Widget Settings");
+            syncControlsFromPrefs();
+            WidgetPrefs.refreshAllWidgets(this);
+        });
+        tapNone.setOnClickListener(v -> {
+            WidgetPrefs.setTapAction(this, WidgetPrefs.TAP_NONE, "", "Disabled");
+            syncControlsFromPrefs();
+            WidgetPrefs.refreshAllWidgets(this);
+        });
+
+        // Direct Position pills (no dropdown)
+        posAuto.setOnClickListener(v -> setPosChoice(WidgetPrefs.POS_AUTO));
+        posLeft.setOnClickListener(v -> setPosChoice(WidgetPrefs.POS_LEFT));
+        posRight.setOnClickListener(v -> setPosChoice(WidgetPrefs.POS_RIGHT));
+        posTop.setOnClickListener(v -> setPosChoice(WidgetPrefs.POS_TOP));
+        posBottom.setOnClickListener(v -> setPosChoice(WidgetPrefs.POS_BOTTOM));
 
         btnExactAlarm.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -432,16 +521,7 @@ public class MainActivity extends Activity {
         themeDark.setOnClickListener(v -> onThemeSelected(WidgetPrefs.THEME_DARK));
         themeLight.setOnClickListener(v -> onThemeSelected(WidgetPrefs.THEME_LIGHT));
 
-        // Expandable slider dropdown rows
-        rowOpacityToggle.setOnClickListener(v -> toggleAccordion(panelOpacity, chevronOpacity));
-        rowFontSizeToggle.setOnClickListener(v -> toggleAccordion(panelFontSize, chevronFontSize));
-        rowImgAdjustToggle.setOnClickListener(v -> toggleAccordion(panelImgAdjust, chevronImgAdjust));
-
-        // Color picker modal & position dropdown menu
         rowTextColor.setOnClickListener(v -> showColorPickerModal());
-        rowLayoutPos.setOnClickListener(v -> showPositionDropdown());
-
-        // Split List + Live Image Preview Style Modal
         rowBrowseStyles.setOnClickListener(v -> showAllStylesPicker());
 
         seekOpacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -494,7 +574,6 @@ public class MainActivity extends Activity {
                 imgYValue.setText(formatSignedPercent(val));
                 if (fromUser) {
                     WidgetPrefs.setImgOffsetY(MainActivity.this, val);
-                    updateImgAdjustSummary();
                     updateArtworkAndPreviewClock();
                 }
             }
@@ -511,7 +590,6 @@ public class MainActivity extends Activity {
                 imgXValue.setText(formatSignedPercent(val));
                 if (fromUser) {
                     WidgetPrefs.setImgOffsetX(MainActivity.this, val);
-                    updateImgAdjustSummary();
                     updateArtworkAndPreviewClock();
                 }
             }
@@ -524,11 +602,10 @@ public class MainActivity extends Activity {
         seekImgScale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                int val = progress + 65;
+                int val = progress + 50;
                 imgScaleValue.setText(val + "%");
                 if (fromUser) {
                     WidgetPrefs.setImgScale(MainActivity.this, val);
-                    updateImgAdjustSummary();
                     updateArtworkAndPreviewClock();
                 }
             }
@@ -596,7 +673,6 @@ public class MainActivity extends Activity {
                         seekImgY.setProgress(ny + 30);
                         imgXValue.setText(formatSignedPercent(nx));
                         imgYValue.setText(formatSignedPercent(ny));
-                        updateImgAdjustSummary();
                         updateArtworkAndPreviewClock();
                     }
                     return true;
@@ -651,21 +727,11 @@ public class MainActivity extends Activity {
         setPillState(partMidnight, !animatingCycle && selectedPartIndex == 5);
     }
 
-    private void showPositionDropdown() {
-        PopupMenu menu = new PopupMenu(this, rowLayoutPos);
-        menu.getMenu().add(0, WidgetPrefs.POS_AUTO, 0, "Auto (Left / Top)");
-        menu.getMenu().add(0, WidgetPrefs.POS_LEFT, 1, "Image Left · Time Right");
-        menu.getMenu().add(0, WidgetPrefs.POS_RIGHT, 2, "Time Left · Image Right");
-        menu.getMenu().add(0, WidgetPrefs.POS_TOP, 3, "Image Top · Time Bottom");
-        menu.getMenu().add(0, WidgetPrefs.POS_BOTTOM, 4, "Time Top · Image Bottom");
-        menu.setOnMenuItemClickListener(item -> {
-            WidgetPrefs.setLayoutPos(this, item.getItemId());
-            syncControlsFromPrefs();
-            updatePreview();
-            WidgetPrefs.refreshAllWidgets(this);
-            return true;
-        });
-        menu.show();
+    private void setPosChoice(int pos) {
+        WidgetPrefs.setLayoutPos(this, pos);
+        syncControlsFromPrefs();
+        updatePreview();
+        WidgetPrefs.refreshAllWidgets(this);
     }
 
     private void showColorPickerModal() {
@@ -833,32 +899,6 @@ public class MainActivity extends Activity {
         tv.setTextColor(WidgetPrefs.DARK_TEXT_MUTED);
         tv.setPadding(0, Math.round(dp(6)), 0, 0);
         return tv;
-    }
-
-    private void showTapActionMenu() {
-        String[] options = {
-                "Alarm / Clock (Default)",
-                "Choose any installed app…",
-                "Widget Settings",
-                "Nothing (Disable tap)"
-        };
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("On Tap Open")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        WidgetPrefs.setTapAction(this, WidgetPrefs.TAP_ALARM, "", "Alarm / Clock");
-                    } else if (which == 1) {
-                        showInstalledAppPicker();
-                        return;
-                    } else if (which == 2) {
-                        WidgetPrefs.setTapAction(this, WidgetPrefs.TAP_SETTINGS, "", "Widget Settings");
-                    } else {
-                        WidgetPrefs.setTapAction(this, WidgetPrefs.TAP_NONE, "", "Disabled");
-                    }
-                    syncControlsFromPrefs();
-                    WidgetPrefs.refreshAllWidgets(this);
-                })
-                .show();
     }
 
     private void showInstalledAppPicker() {
@@ -1262,40 +1302,6 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    private void showCityDropdown() {
-        PopupMenu menu = new PopupMenu(this, rowCitySelect);
-        for (CityPreset c : CityPreset.ALL) {
-            menu.getMenu().add(0, c.id, c.id, c.name + " · " + c.subtitle);
-        }
-        menu.setOnMenuItemClickListener(item -> {
-            WidgetPrefs.setCityId(this, item.getItemId());
-            syncControlsFromPrefs();
-            updateArtworkAndPreviewClock();
-            WidgetPrefs.refreshAllWidgets(this);
-            refreshCityWeather(false);
-            return true;
-        });
-        menu.show();
-    }
-
-    private void showWeatherDropdown() {
-        PopupMenu menu = new PopupMenu(this, rowWeatherSelect);
-        for (int i = 0; i < WeatherService.OVERRIDE_OPTIONS.length; i++) {
-            String opt = WeatherService.OVERRIDE_OPTIONS[i];
-            String label = "Auto".equals(opt) ? "Auto (Live)" : opt;
-            menu.getMenu().add(0, i, i, label);
-        }
-        menu.setOnMenuItemClickListener(item -> {
-            String picked = WeatherService.OVERRIDE_OPTIONS[item.getItemId()];
-            WidgetPrefs.setWeatherOverride(this, picked);
-            syncControlsFromPrefs();
-            updateArtworkAndPreviewClock();
-            WidgetPrefs.refreshAllWidgets(this);
-            return true;
-        });
-        menu.show();
-    }
-
     private void refreshCityWeather(boolean force) {
         CityPreset city = CityPreset.get(WidgetPrefs.getCityId(this));
         if (force) {
@@ -1333,16 +1339,13 @@ public class MainActivity extends Activity {
         WidgetPrefs.refreshAllWidgets(this);
     }
 
-    private void updateImgAdjustSummary() {
-        int ox = WidgetPrefs.getImgOffsetX(this);
-        int oy = WidgetPrefs.getImgOffsetY(this);
-        int sc = WidgetPrefs.getImgScale(this);
-        if (ox == 0 && oy == 0) valueImgAdjust.setText(sc + "%");
-        else valueImgAdjust.setText(formatSignedPercent(ox) + ", " + formatSignedPercent(oy) + " · " + sc + "%");
-    }
-
     private void syncControlsFromPrefs() {
         valueTapAction.setText(WidgetPrefs.getTapDisplaySummary(this));
+        int tapMode = WidgetPrefs.getTapMode(this);
+        setPillState(tapAlarm, tapMode == WidgetPrefs.TAP_ALARM);
+        setPillState(tapCustom, tapMode == WidgetPrefs.TAP_CUSTOM_APP);
+        setPillState(tapSettings, tapMode == WidgetPrefs.TAP_SETTINGS);
+        setPillState(tapNone, tapMode == WidgetPrefs.TAP_NONE);
 
         int themeMode = WidgetPrefs.getThemeMode(this);
         setPillState(themeDevice, themeMode == WidgetPrefs.THEME_SYSTEM);
@@ -1368,13 +1371,11 @@ public class MainActivity extends Activity {
         valueTextColor.setText(customCol ? formatHex(displayCol) : "Follow Theme");
 
         int layoutPos = WidgetPrefs.getLayoutPos(this);
-        switch (layoutPos) {
-            case WidgetPrefs.POS_LEFT: valueLayoutPos.setText("Left"); break;
-            case WidgetPrefs.POS_RIGHT: valueLayoutPos.setText("Right"); break;
-            case WidgetPrefs.POS_TOP: valueLayoutPos.setText("Top"); break;
-            case WidgetPrefs.POS_BOTTOM: valueLayoutPos.setText("Bottom"); break;
-            default: valueLayoutPos.setText("Auto"); break;
-        }
+        setPillState(posAuto, layoutPos == WidgetPrefs.POS_AUTO);
+        setPillState(posLeft, layoutPos == WidgetPrefs.POS_LEFT);
+        setPillState(posRight, layoutPos == WidgetPrefs.POS_RIGHT);
+        setPillState(posTop, layoutPos == WidgetPrefs.POS_TOP);
+        setPillState(posBottom, layoutPos == WidgetPrefs.POS_BOTTOM);
 
         boolean showArt = WidgetPrefs.isArtworkEnabled(this);
         switchArtwork.setChecked(showArt);
@@ -1414,20 +1415,24 @@ public class MainActivity extends Activity {
         imgXValue.setText(formatSignedPercent(ox));
         seekImgY.setProgress(oy + 30);
         imgYValue.setText(formatSignedPercent(oy));
-        seekImgScale.setProgress(sc - 65);
+        seekImgScale.setProgress(sc - 50);
         imgScaleValue.setText(sc + "%");
-        updateImgAdjustSummary();
 
         syncDayPartPills();
         updateCycleOverlay();
 
-        moonHouseSettingsGroup.setVisibility(View.VISIBLE);
         citySkySettingsGroup.setVisibility(isCityStyle ? View.VISIBLE : View.GONE);
 
-        valueCitySelect.setText(city.name + " · " + city.subtitle);
+        for (int i = 0; i < cityPillsRow.getChildCount(); i++) {
+            TextView p = (TextView) cityPillsRow.getChildAt(i);
+            setPillState(p, ((Integer) p.getTag()) == city.id);
+        }
         setPillState(tempUnitC, !fahrenheit);
         setPillState(tempUnitF, fahrenheit);
-        valueWeatherSelect.setText("Auto".equals(weatherOv) ? "Auto (Live)" : weatherOv);
+        for (int i = 0; i < weatherPillsRow.getChildCount(); i++) {
+            TextView p = (TextView) weatherPillsRow.getChildAt(i);
+            setPillState(p, weatherOv.equals(p.getTag()));
+        }
         weatherStatusNote.setText(
                 (wData.isLive ? "Live · " : "Offline fallback · ")
                         + wData.formattedTemp(fahrenheit) + " · " + wData.condition

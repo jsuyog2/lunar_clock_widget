@@ -120,7 +120,7 @@ public final class ArtStyleRenderer {
         float blurT = Math.max(0.08f, Math.min(1f, edgeBlurPercent / 100f));
         float oxFrac = imgOffsetXPct / 100f;
         float oyFrac = imgOffsetYPct / 100f;
-        float hScale = Math.max(0.65f, Math.min(1.30f, imgScalePct / 100f));
+        float hScale = Math.max(0.50f, Math.min(3.50f, imgScalePct / 100f));
 
         Bitmap sceneLayer = Bitmap.createBitmap(cardW, cardH, Bitmap.Config.ARGB_8888);
         Canvas lc = new Canvas(sceneLayer);
@@ -258,7 +258,7 @@ public final class ArtStyleRenderer {
         boolean isDay = st.sunAmount > 0.5f;
         float ox = (imgOffsetXPct / 100f) * s;
         float oy = (imgOffsetYPct / 100f) * s;
-        float hScale = Math.max(0.65f, Math.min(1.30f, imgScalePct / 100f));
+        float hScale = Math.max(0.50f, Math.min(3.50f, imgScalePct / 100f));
 
         float cx = s * 0.50f;
         float hillTopY = s * 0.72f;
