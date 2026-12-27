@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base deep obsidian -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#FF0E111A"
+                android:centerColor="#FF121622"
+                android:endColor="#FF0A0C12"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Soft warm-moonlight ambient radial glow behind the hero widget -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.50"
+                android:centerY="0.48"
+                android:gradientRadius="260dp"
+                android:startColor="#26F1EAD8"
+                android:centerColor="#107898D0"
+                android:endColor="#000A0C12"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Subtle top glass hairline -->
+    <item android:top="0dp" android:left="0dp" android:right="0dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#14FFFFFF"
+                android:endColor="#00FFFFFF"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

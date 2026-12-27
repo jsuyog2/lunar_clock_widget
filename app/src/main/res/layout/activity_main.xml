@@ -11,96 +11,106 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="28dp">
+        android:paddingBottom="24dp">
 
-        <!-- Top App Bar: Preview tabs (left) + "+ Add ▾" dropdown (top-right) -->
+        <!-- Full-Bleed Hero Stage with Ambient Light, Floating Top Bar, Play Button & Live Preview -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/ambient_hero_bg"
+            android:orientation="vertical"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
 
+            <!-- Floating Top Bar: Preview tabs (left) + "+ Add ▾" dropdown (right) -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="start|center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginBottom="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start|center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tab_standard"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/pill_selected"
+                        android:paddingStart="12dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="8dp"
+                        android:singleLine="true"
+                        android:text="@string/preview_standard"
+                        android:textColor="@color/card_bg"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tab_compact"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/pill_unselected"
+                        android:paddingStart="12dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="8dp"
+                        android:singleLine="true"
+                        android:text="2×2"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tab_oneline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/pill_unselected"
+                        android:paddingStart="12dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="8dp"
+                        android:singleLine="true"
+                        android:text="1-Line"
+                        android:textColor="@color/cream_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- Top-right Add Widget Dropdown Button -->
                 <TextView
-                    android:id="@+id/tab_standard"
+                    android:id="@+id/btn_add_dropdown"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
-                    android:background="@drawable/pill_selected"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
+                    android:background="@drawable/button_bg"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="8dp"
                     android:singleLine="true"
-                    android:text="@string/preview_standard"
-                    android:textColor="@color/card_bg"
-                    android:textSize="11.5sp" />
-
-                <TextView
-                    android:id="@+id/tab_compact"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
-                    android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="6dp"
-                    android:singleLine="true"
-                    android:text="2×2"
-                    android:textColor="@color/cream_muted"
-                    android:textSize="11.5sp" />
-
-                <TextView
-                    android:id="@+id/tab_oneline"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="6dp"
-                    android:singleLine="true"
-                    android:text="1-Line"
-                    android:textColor="@color/cream_muted"
-                    android:textSize="11.5sp" />
+                    android:text="+ Add ▾"
+                    android:textColor="@color/cream"
+                    android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Top-right Add Widget Dropdown Button -->
-            <TextView
-                android:id="@+id/btn_add_dropdown"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/button_bg"
-                android:gravity="center"
-                android:paddingStart="13dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="6dp"
-                android:singleLine="true"
-                android:text="+ Add ▾"
-                android:textColor="@color/cream"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Preview Stage with Overlay Play Button (top-right) & Live Drag-to-Position -->
-        <FrameLayout
-            android:id="@+id/preview_stage"
-            android:layout_width="match_parent"
-            android:layout_height="208dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/panel_bg"
-            android:padding="12dp">
+            <!-- Hero Preview Stage (full-bleed width, 8pt vertical breathing room) -->
+            <FrameLayout
+                android:id="@+id/preview_stage"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:paddingStart="16dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp">
 
             <!-- 2:1 Standard Widget Preview -->
             <FrameLayout
@@ -264,14 +274,17 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_play_circle"
                 android:visibility="gone" />
-        </FrameLayout>
+            </FrameLayout>
+        </LinearLayout>
 
-        <!-- Compact 6 Primary Parts of the Day bar directly below preview -->
+        <!-- Compact 6 Primary Parts of the Day bar directly below hero -->
         <HorizontalScrollView
             android:id="@+id/day_part_scroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
             android:scrollbars="none"
             android:visibility="gone">
 
@@ -285,98 +298,98 @@
                     android:id="@+id/part_live"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/pill_selected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Live"
                     android:textColor="@color/card_bg"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/part_morning"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Morning"
                     android:textColor="@color/cream_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/part_noon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Noon"
                     android:textColor="@color/cream_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/part_afternoon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Afternoon"
                     android:textColor="@color/cream_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/part_evening"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Evening"
                     android:textColor="@color/cream_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/part_night"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Night"
                     android:textColor="@color/cream_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/part_midnight"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/pill_unselected"
-                    android:paddingStart="11dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="11dp"
-                    android:paddingBottom="5dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:text="Midnight"
                     android:textColor="@color/cream_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
         </HorizontalScrollView>
 
@@ -385,22 +398,26 @@
             android:id="@+id/btn_exact_alarm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
             android:background="@drawable/pill_unselected"
             android:gravity="center"
             android:paddingStart="16dp"
-            android:paddingTop="9dp"
+            android:paddingTop="12dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="9dp"
+            android:paddingBottom="12dp"
             android:text="@string/exact_alarm_cta"
             android:textColor="@color/cream"
-            android:textSize="12.5sp"
+            android:textSize="13sp"
             android:visibility="gone" />
 
-        <!-- Compact Settings Card with Dropdown Rows & Expandable Sliders -->
+        <!-- Layered Glass Settings Sheet (8pt grid, clear type scale & hierarchy) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:background="@drawable/panel_bg"
             android:orientation="vertical"
             android:padding="16dp">
@@ -409,24 +426,24 @@
                 android:id="@+id/settings_heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:letterSpacing="0.03"
+                android:layout_marginBottom="16dp"
+                android:letterSpacing="0.02"
                 android:text="@string/settings_title"
                 android:textColor="@color/cream"
-                android:textSize="16sp" />
+                android:textSize="20sp" />
 
-            <!-- Settings 4-Tab Bar (Style | Layout | Look | Tap) — No Dropdowns -->
+            <!-- Settings 4-Tab Bar (Style | Layout | Look | Tap) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
+                android:layout_marginBottom="16dp"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/stab_style"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/pill_selected"
                     android:gravity="center"
@@ -435,13 +452,13 @@
                     android:singleLine="true"
                     android:text="Style"
                     android:textColor="@color/card_bg"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/stab_layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/pill_unselected"
                     android:gravity="center"
@@ -450,13 +467,13 @@
                     android:singleLine="true"
                     android:text="Layout"
                     android:textColor="@color/cream_muted"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/stab_look"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/pill_unselected"
                     android:gravity="center"
@@ -465,7 +482,7 @@
                     android:singleLine="true"
                     android:text="Look"
                     android:textColor="@color/cream_muted"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/stab_tap"
@@ -479,7 +496,7 @@
                     android:singleLine="true"
                     android:text="Tap"
                     android:textColor="@color/cream_muted"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!-- TAB 1: STYLE -->
@@ -493,14 +510,14 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
+                    android:layout_marginBottom="8dp"
                     android:background="@drawable/row_bg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="8dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="8dp">
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:id="@+id/label_show_artwork"
@@ -509,7 +526,7 @@
                         android:layout_weight="1"
                         android:text="@string/label_show_artwork"
                         android:textColor="@color/cream_muted"
-                        android:textSize="13.5sp" />
+                        android:textSize="14sp" />
 
                     <Switch
                         android:id="@+id/switch_artwork"
@@ -528,16 +545,16 @@
                     android:background="@drawable/row_bg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="10dp">
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp">
 
                     <ImageView
                         android:id="@+id/style_row_thumb"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_marginEnd="10dp"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="12dp"
                         android:contentDescription="@null"
                         android:scaleType="fitCenter" />
 
